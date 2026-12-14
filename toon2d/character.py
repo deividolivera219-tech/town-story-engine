@@ -117,6 +117,9 @@ def draw(c, look, p, t=0.0):
         shape(c, ap, 0xFFFFFF, k=0.04)
     if "collar" in look.extras and not p["back"]:
         shape(c, poly_path([(-30, top), (0, top + 26), (30, top)]), 0xFFFFFF, w=5)
+    if "tie" in look.extras and not p["back"]:                        # suit: white shirt V and a red tie
+        shape(c, poly_path([(-40, top), (0, top + 74), (40, top)]), 0xFFFFFF, w=5)
+        shape(c, poly_path([(0, top + 12), (-16, top + 42), (0, top + th * 0.72), (16, top + 42)]), 0xD62828, w=5)
     if p["pants"] > 0.5 and look.dress is None and not p["back"]:     # boxers with hearts
         bw = max(tw_bot, 70) + 10
         bx = rrect_path(-bw / 2, hip_y - 10, bw, 62, 16)
@@ -226,6 +229,15 @@ def _head(c, look, p, x, y, t):
         _chef_hat(c, x, y, R)
     if "head" in look.fx:
         look.fx["head"](c, look, p, fx, y, R)
+    if p.get("helm", 0) > 0:                 # giant helmet hiding a liar's nose (helm 0..1 = size)
+        hr = R * (1.3 + 0.5 * p["helm"])
+        shape(c, ellipse_path(x, y - R * 0.25, hr, hr), 0xA7B0BA, k=0.2)
+        shape(c, rrect_path(x - hr * 0.75, y - R * 0.35, hr * 1.5, R * 0.7, 30), 0x2B3440, k=0.1)
+        c.drawLine(x - hr * 0.5, y - R * 0.2, x - hr * 0.2, y - R * 0.2, stroke(0xFFFFFF, 10))
+    if p.get("nose", 0) > 0:                 # liar's nose: length in head radii, toward where he faces (+x)
+        L, nw = p["nose"] * R, 30 + 6 * min(p["nose"], 8) ** 0.5
+        capsule(c, fx, y + 20, fx + L, y + 20 - L * 0.03, nw, look.skin, k=0.12)
+        c.drawCircle(fx + L + nw * 0.15, y + 14 - L * 0.03, nw * 0.18, fill(0xFFFFFF, 150))
 
 
 def _eye(c, x, y, p, look, kind, side):

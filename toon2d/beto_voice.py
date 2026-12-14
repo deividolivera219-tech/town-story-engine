@@ -4,17 +4,18 @@ script.json holds the narration cut at its pauses (t0, t1, text; transcribed, th
 piece, words are spread over the voiced frames in proportion to their letters.
 shortcut: word times are estimates (about +-0.2 s), good for captions and cuts; use a real aligner if lip sync matters.
 
-python -m toon2d.beto_voice   -> bounce/clips/beto/audio/vo.wav + timings.json
+python -m toon2d.beto_voice [clip=beto]   -> bounce/clips/<clip>/audio/vo.wav + timings.json
 """
 import json
 import os
 import subprocess
+import sys
 import wave
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLIP = os.path.join(ROOT, "bounce", "clips", "beto")
+CLIP = os.path.join(ROOT, "bounce", "clips", sys.argv[1] if len(sys.argv) > 1 else "beto")
 AUD = os.path.join(CLIP, "audio")
 SR = 44100
 TAIL = 1.2                      # black after the last word

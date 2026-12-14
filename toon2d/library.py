@@ -42,6 +42,10 @@ def looks():
                             hair=0x5A3A22, hair_style="spiky", eyes=0x4A2A14),          # tank top: bare arms
         beto_careca=ch.Look(skin="light", shirt=0xE2453C, sleeve=0xF6C9A4, pants=0x2E3240, shoes=0xF2F2F2,
                             hair=0x5A3A22, hair_style="bald", eyes=0x4A2A14),           # after the training
+        pai=ch.Look(skin="light", shirt=0x24324F, sleeve=0x24324F, pants=0x24324F, shoes=0x1A1A1A, hair=0x6B6B6B,
+                    hair_style="short", eyes=0x4A2A14, extras=("tie", "mustache"), height=1.08, width=1.18),
+        fiscal=ch.Look(skin="tan", shirt=0x3E5B3A, pants=0x2B3A2A, shoes=0x1A1A1A, hair=0x2A1A10, hair_style="short",
+                       eyes=0x2A1A10, extras=("collar", "glasses", "mustache"), height=1.05),
         leticia=ch.Look(skin="light", shirt=0xFF6FA8, pants=0xFF6FA8, shoes=0xFFFFFF, hair=0xE8C15A, hair_style="long",
                         dress=0xFF6FA8, eyes=0x2F7FB5, height=0.95),
     )
