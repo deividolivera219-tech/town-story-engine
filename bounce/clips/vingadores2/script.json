@@ -1,0 +1,38 @@
+[
+{"scene": 1, "lines": [
+ ["NAR", "Naquela cidade, todo mundo tinha algum superpoder. Tinha gente que voava, gente que soltava raios e até gente que conseguia ficar invisível.", "[dramatically]"],
+ ["NAR", "Mas existia um cidadão completamente diferente: Lucas.", "[pause]"],
+ ["NAR", "Ele não tinha absolutamente nada. Nem um poderzinho de desconto.", "[short pause] [deadpan]"],
+ ["NAR", "Ele já tinha tentado de tudo. Até pediu para um raio cair nele.", "[pause]"],
+ ["NAR", "O raio caiu... mas só conseguiu queimar sua sobrancelha.", "[short pause] [deadpan]"]]},
+{"scene": 2, "lines": [
+ ["NAR", "Lucas não desistia. Treinava todos os dias, fazia poses, gritava palavras mágicas e até tentou morder uma aranha radioativa.", "[dramatically]"],
+ ["NAR", "Mas nada funcionava.", "[pause]"],
+ ["NAR", "A aranha ficou bem. Lucas precisou de atendimento médico.", "[long pause] [deadpan]"]]},
+{"scene": 3, "lines": [
+ ["NAR", "Enquanto isso, os maiores heróis da cidade formavam os Vingadores.", "[epic]"],
+ ["CAP", "Enquanto eu estiver aqui, ninguém ficará desprotegido!", "[pause] [heroic] [shouting]"],
+ ["FERRO", "Alguém tem um carregador?", "[pause] [robotic voice]"],
+ ["THOR", "EU CONTROLO OS TROVÕES! E HOJE TEM PROMOÇÃO!", "[pause] [deep voice] [shouting]"],
+ ["HULK", "HULK NÃO TEM MEDO! HULK SÓ TEM MEDO DE PERDER MASSA!", "[pause] [raspy] [shouting]"]]},
+{"scene": 4, "lines": [
+ ["LUCAS", "Quero entrar para os Vingadores!", "[excited]"],
+ ["CAP", "Qual é o seu poder?", "[pause] [heroic]"],
+ ["LUCAS", "Nenhum... mas aprendo rápido!", "[pause] [nervous]"],
+ ["FERRO", "Esse aí veio sem o pacote básico!", "[laughs] [robotic voice]"],
+ ["NAR", "Lucas foi rejeitado. Até o sistema de inscrição recusou seu cadastro por falta de superpoder.", "[pause] [deadpan]"]]},
+{"scene": 5, "lines": [
+ ["CAP", "Ei! Quem é você?!", "[shouting]"],
+ ["FERRO", "Olha esse sujeito! Parece que saiu de um ferro-velho medieval!", "[pause] [robotic voice]"],
+ ["THOR", "Ô LATA VELHA! TÁ PERDIDO?", "[pause] [deep voice] [shouting]"],
+ ["HULK", "HULK NÃO GOSTA DESSE CARA!", "[pause] [raspy] [shouting]"],
+ ["CAP", "Chega de gracinha! Vamos acabar com ele!", "[long pause] [heroic] [shouting]"]]},
+{"scene": 6, "lines": [
+ ["CAP", "Minha força desapareceu!", "[shouting] [surprised]"],
+ ["FERRO", "Minha armadura desligou!", "[pause] [robotic voice] [panicked]"],
+ ["THOR", "MEU TROVÃO FOI CANCELADO!", "[pause] [deep voice] [desperate]"],
+ ["HULK", "HULK PERDEU O SHAPE!", "[pause] [crying] [shouting]"]]},
+{"scene": 7, "lines": [
+ ["NAR", "Mas havia um pequeno detalhe que ninguém percebeu: Lucas nunca teve poderes. E, por isso, era o único imune à máquina!", "[mysteriously]"],
+ ["NAR", "E foi assim que o homem mais inútil da cidade acabou salvando todo mundo.", "[pause] [epic]"]]}
+]

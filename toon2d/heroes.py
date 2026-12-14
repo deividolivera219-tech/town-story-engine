@@ -597,3 +597,75 @@ def city_dark(c):
 
 
 S.SCENES.update(hq=hq, lair=lair, city_dark=city_dark)
+
+
+def spider(c, x, y, s=1.0, wiggle=0.0, smug=1.0):
+    """The radioactive spider: green glow, eight legs, a smug little face."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    _glow(c, 0, -30, 150, 0x7CFF6B, 150)
+    for side in (-1, 1):
+        for k in range(4):
+            a = math.radians(-40 + k * 26 + 8 * math.sin(wiggle * 6.3 + k))
+            x1, y1 = side * (40 + 50 * math.cos(a)), -30 + 50 * math.sin(a)
+            c.drawPath(poly_path([(side * 30, -30), (x1, y1 - 30), (x1 + side * 26, y1 + 30)], close=False),
+                       stroke(INK, 9))
+    shape(c, ellipse_path(0, -40, 52, 44), 0x5FD35A, w=6, k=0.15)
+    _star5(c, 0, -52, 14, 0xF6D33C, w=3)
+    for dx in (-15, 15):
+        c.drawCircle(dx, -26, 9, fill(0xFFFFFF))
+        c.drawCircle(dx, -26 + 3 * smug, 4.5, fill(INK))
+    c.drawLine(-14 - 6 * smug, -10 + 2 * smug, -20, -14, stroke(INK, 3))
+    c.drawPath(poly_path([(-10, -8), (0, -4 - 4 * smug), (12, -10)], close=False), stroke(INK, 4))
+    c.restore()
+
+
+def hold_spider(c, x, y):
+    spider(c, x, y + 30, s=0.55)
+
+
+def city_ruin(c):
+    """The city after Destino: almost night, smoke-black sky, broken towers."""
+    city_dark(c)
+    c.drawRect(skia.Rect.MakeLTRB(X0 - 200, -800, X1 + 200, 2600), fill(0x060B08, 170))
+    r = random.Random(21)
+    for k in range(7):                                        # broken towers
+        x, w_, h = r.uniform(X0, X1), r.uniform(140, 260), r.uniform(500, 1100)
+        top = G - h
+        shape(c, poly_path([(x, G), (x, top + 60), (x + w_ * 0.4, top), (x + w_ * 0.6, top + 90), (x + w_, top + 30),
+                            (x + w_, G)]), 0x101612, w=5, k=0.0, ink=0x050806)
+        for j in range(int(h / 140)):
+            if r.random() < 0.35:
+                c.drawRect(skia.Rect.MakeXYWH(x + 30, G - 120 - j * 140, 40, 50), fill(0xFF8A3C, 150))
+    for k in range(9):                                        # rubble
+        x = r.uniform(X0, X1)
+        shape(c, poly_path([(x - 120, G), (x - 40, G - r.uniform(40, 110)), (x + 60, G - r.uniform(30, 90)),
+                            (x + 130, G)]), 0x262A26, w=4, k=0.1)
+
+
+def invisible(c, x, y, s=1.0, k=1.0):
+    """Someone invisible: just floating sunglasses and a cap, with a shimmer."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    _glow(c, 0, -330, 200, 0xBFE6FF, 70 * k)
+    shape(c, rrect_path(-70, -520, 140, 60, 26), 0xE2453C, w=6, k=0.12)          # cap
+    shape(c, rrect_path(-10, -472, 110, 22, 10), 0xC23A32, w=5)
+    for dx in (-36, 36):                                                         # sunglasses
+        shape(c, ellipse_path(dx, -420, 32, 22), 0x221A20, w=5)
+    c.drawLine(-6, -422, 6, -422, stroke(INK, 6))
+    c.restore()
+
+
+def red_cross(c, x, y, s=1.0):
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    shape(c, rrect_path(-130, -130, 260, 260, 30), 0xFFFFFF, w=8, k=0.05)
+    shape(c, poly_path([(-30, -95), (30, -95), (30, -30), (95, -30), (95, 30), (30, 30), (30, 95), (-30, 95),
+                        (-30, 30), (-95, 30), (-95, -30), (-30, -30)]), 0xE2453C, w=6, k=0.1)
+    c.restore()
+
+
+S.SCENES.update(city_ruin=city_ruin)
