@@ -36,6 +36,7 @@ SFX = {
     'coin': lambda: np.concatenate([tone(1976, 0.07, 0.001, (1, 0.3)), tone(2637, 0.35, 0.001, (1, 0.3))]) * 0.6,
     'camera': lambda: np.concatenate([noise(0.02) * env(0.02, 0.001), np.zeros(int(0.05 * SR)), noise(0.04) * env(0.04, 0.001)]) * 0.8,
     'applause': lambda: sum(np.pad(noise(0.03) * env(0.03, 0.001), (int(d * SR), int((2.0 - d) * SR))) for d in rs.uniform(0, 1.9, 90)) * np.minimum(1, (2.03 - t_(2.03)) / 0.6) * 0.5,
+    'freada': lambda: (np.sin(2 * np.pi * np.cumsum(2300 + 250 * np.sin(2 * np.pi * 28 * t_(0.9)) - 500 * t_(0.9)) / SR) * 0.5 + smooth(noise(0.9), 4) * 0.3) * np.minimum(1, t_(0.9) / 0.03) * np.minimum(1, (0.9 - t_(0.9)) / 0.25) * 0.8,   # brake screech
     'roar': lambda: smooth(noise(1.6), 25) * (1 + 0.6 * np.sin(2 * np.pi * 9 * t_(1.6))) * env(1.6, 0.08) * 5 + np.sign(np.sin(2 * np.pi * np.cumsum(70 + 20 * np.sin(2 * np.pi * 3 * t_(1.6))) / SR)) * env(1.6, 0.08) * 0.3,
 }
 def bed(d):  # 112 bpm, C major I-V-vi-IV, marimba plucks + soft bass + shaker. Deliberately simple and quiet.
