@@ -1,19 +1,21 @@
-"""script.json for 'nariz' from the ElevenLabs take: the speech runs are split into sentences by syllable count.
+"""script.json for an ElevenLabs take: the speech runs are split into sentences by syllable count.
 
-python -m toon2d.nariz_voice && python -m toon2d.beto_voice nariz
+python -m toon2d.nariz_voice [clip=nariz] && python -m toon2d.beto_voice <clip>
 """
 import json
 import os
 import re
+import sys
 
 from .sonho_voice import load, runs, partition
 
-CLIP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bounce", "clips", "nariz")
+CLIP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bounce", "clips",
+                    sys.argv[1] if len(sys.argv) > 1 else "nariz")
 
 
 def main():
     text = open(os.path.join(CLIP, "script.txt"), encoding="utf8").read()
-    sents = [s for ln in text.splitlines() if ln.strip() for s in re.split(r"(?<=\.) (?=[A-Z])", ln.strip())]
+    sents = [s for ln in text.splitlines() if ln.strip() for s in re.split(r"(?<=[.!]) (?=[A-Z])", ln.strip())]
     syl = [len(re.findall(r"[aeiouáéíóúâêôãõày]+", s.lower())) for s in sents]
     R = runs(load(os.path.join(CLIP, "audio", "narracao_original.mp3")))
     out = [dict(t0=round(R[a][0], 2), t1=round(R[b - 1][1], 2), text=s)

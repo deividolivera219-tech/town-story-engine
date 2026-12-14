@@ -176,7 +176,7 @@ def birds(c, x, y, s=1.0, n=3, a=1.0):
     """Little birds sitting in a row (on the giant nose)."""
     if a <= 0:
         return
-    for k in range(n):
+    for k in range(int(n)):
         bx = x + k * 150 * s
         shape(c, ellipse_path(bx, y - 34 * s, 42 * s, 34 * s), (0x4DABF7, 0xF2C94C, 0xE2453C)[k % 3], w=5)
         c.drawCircle(bx + 18 * s, y - 44 * s, 6 * s, fill(INK))
