@@ -583,6 +583,48 @@ def build():
     return f
 
 
+def warp_to(film, new_dir):
+    """Re-time a film staged on the old voice onto another recording of the same script (word by word)."""
+    tn = json.load(open(os.path.join(new_dir, "timings.json")))
+    old = [0.0] + [x[0] for x in TM["times"]] + [END]
+    new = [0.0] + [x[0] for x in tn["times"]] + [tn["duration"]]
+    for i in range(1, len(new)):                       # keep it strictly increasing
+        new[i] = max(new[i], new[i - 1] + 0.01)
+        old[i] = max(old[i], old[i - 1] + 0.001)
+
+    def W(t):
+        if t <= 0:
+            return t
+        for i in range(1, len(old)):
+            if t <= old[i]:
+                u = (t - old[i - 1]) / (old[i] - old[i - 1])
+                return new[i - 1] + u * (new[i] - new[i - 1])
+        return new[-1] + (t - old[-1])
+
+    things = list(film.actors.values()) + list(film.props.values())
+    for a in things:
+        a.keys = [(W(t), max(0.0, W(t + d) - W(t)) if d > 0 else 0, e, v) for (t, d, e, v) in a.keys]
+        a.keys.sort(key=lambda k: k[0])
+        a.moves = [(W(t0), W(t1), k) for (t0, t1, k) in a.moves]
+        if hasattr(a, "talks"):
+            a.talks = [(W(t0), W(t1)) for (t0, t1) in a.talks]
+    for sh in film.shots:
+        sh["t0"], sh["t1"] = W(sh["t0"]), W(sh["t1"])
+    film.fx = [(W(t), d, k, kw) for (t, d, k, kw) in film.fx]
+    film.punches = [(W(t), a, d) for (t, a, d) in film.punches]
+    film.shakes = [(W(t), d, a) for (t, d, a) in film.shakes]
+    film.sfx = [[round(W(x[0]), 3)] + x[1:] for x in film.sfx]
+    caps = []
+    for cp in film.captions:
+        cp = [W(cp[0]), W(cp[1])] + cp[2:]
+        if cp[3] == "words":
+            cp[4] = [(w_, W(s_)) for (w_, s_) in cp[4]]
+        caps.append(cp)
+    film.captions = caps
+    film.duration = tn["duration"]
+    return film
+
+
 def check(film):
     import skia
     from .engine import draw_frame
@@ -603,8 +645,16 @@ def check(film):
         o.save(os.path.join(CLIP, "check_%02d.jpg" % (s // per + 1)), quality=82)
 
 
+VOICE = os.environ.get("VOICE_CLIP")         # e.g. bounce/clips/fortes_el (an ElevenLabs take of the same script)
+if VOICE:
+    CLIP = os.path.join(ROOT, "bounce", "clips", "fortes2d_el")
+
+
 def main():
     film = build()
+    vdir = os.path.join(ROOT, VOICE) if VOICE else SRC
+    if VOICE:
+        film = warp_to(film, vdir)
     os.makedirs(os.path.join(CLIP, "audio"), exist_ok=True)
     if "--check" in sys.argv:
         check(film)
@@ -618,11 +668,12 @@ def main():
     print("drew %d frames in %.0fs" % (n, time.time() - t0), flush=True)
     sys.path.insert(0, os.path.join(ROOT, "bounce", "tools"))
     import post
-    json.dump(TM, open(os.path.join(CLIP, "timings.json"), "w"))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(SRC, "audio", "vo.wav"),
+    json.dump(json.load(open(os.path.join(vdir, "timings.json"))), open(os.path.join(CLIP, "timings.json"), "w"))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(vdir, "audio", "vo.wav"),
                     os.path.join(CLIP, "audio", "vo.wav")], check=True)
     json.dump(sorted(s for s in film.sfx if s[2] > 0), open(os.path.join(CLIP, "sfx.json"), "w"))
-    subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.3f" % END], cwd=CLIP, check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.3f" % film.duration], cwd=CLIP,
+                   check=True)
     silent = os.path.join(CLIP, "silent.mp4")
     post.encode(fdir, silent, film.fps)
     out = os.path.join(CLIP, "out.mp4")
