@@ -281,7 +281,9 @@ def plano(c, x, y, s=1.0, k=1.0):
         c.drawPath(poly_path([(250, -330), (300, -350), (340, -330), (380, -350), (430, -330), (340, -310)],
                              smooth=True), fill(INK))
     if n > 4:
-        shape(c, _arch(-60, 60, -180, -120).makeOffset(330, -60), 0x8B5A3C, w=5)
+        dp = _arch(-60, 60, -180, -120)
+        dp.offset(330, -60)
+        shape(c, dp, 0x8B5A3C, w=5)
         c.drawLine(180, -120, 290, -130, stroke(0xE2453C, 8))
         c.drawPath(poly_path([(290, -150), (320, -130), (288, -108)]), fill(0xE2453C))
     c.restore()
