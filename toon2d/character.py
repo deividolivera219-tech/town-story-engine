@@ -293,6 +293,8 @@ EXPR = {
     "proud":   ("closed_happy", 0, "smirk", ("blush",)),
     "dizzy":   ("tiny", 10, "wavy", ()),
     "neutral": ("normal", 0, "flat", ()),
+    "moved":   ("normal", 14, "smile", ("tears", "blush")),      # happy tears
+    "teary":   ("normal", 16, "frown", ("tears",)),
 }
 
 

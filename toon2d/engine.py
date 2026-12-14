@@ -233,6 +233,7 @@ class Film:
         self.actors, self.props, self.shots, self.fx = {}, {}, [], []
         self.punches, self.shakes, self.sfx, self.fronts = [], [], [], {}
         self.captions = []
+        self.ui = []              # (t0, t1, fn(c, t)): drawn on the screen, over the picture, under captions
 
     def actor(self, name, look, **pose):
         self.actors[name] = Actor(look, **pose)
@@ -254,6 +255,9 @@ class Film:
 
     def shake(self, t, dur=0.4, amp=22):
         self.shakes.append((t, dur, amp))
+
+    def overlay(self, t0, t1, fn):
+        self.ui.append((t0, t1, fn))
 
     def sound(self, t, name, gain=1.0):
         self.sfx.append([round(t, 3), name, gain, None])
@@ -341,6 +345,9 @@ def draw_frame(film, t, c):
     tint = skia.Paint(Color=col(0xFFE9C4, 26))
     tint.setBlendMode(skia.BlendMode.kMultiply)
     c.drawRect(skia.Rect.MakeWH(W, H), tint)
+    for (t0, t1, fn) in getattr(film, "ui", []):
+        if t0 <= t < t1:
+            fn(c, t)
     for cap in film.captions:
         if cap[0] <= t < cap[1]:
             draw_caption(c, t, cap)
