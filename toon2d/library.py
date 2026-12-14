@@ -36,6 +36,14 @@ def looks():
         e7=ch.Look(skin="light", shirt=0xF2F2F2, pants=0x4F7CC9, hair=0x2A2A2A, hair_style="short",
                    extras=("glasses",)),
         e8=ch.Look(skin="dark", shirt=0xF2C94C, pants=0x6B4E3D, hair=0x1E1A1A, hair_style="pony", height=0.9),
+        beto=ch.Look(skin="light", shirt=0x3FA34D, pants=0x3A3F4B, shoes=0xF2F2F2, hair=0x5A3A22, hair_style="spiky",
+                     eyes=0x4A2A14),
+        beto_treino=ch.Look(skin="light", shirt=0xE2453C, sleeve=0xF6C9A4, pants=0x2E3240, shoes=0xF2F2F2,
+                            hair=0x5A3A22, hair_style="spiky", eyes=0x4A2A14),          # tank top: bare arms
+        beto_careca=ch.Look(skin="light", shirt=0xE2453C, sleeve=0xF6C9A4, pants=0x2E3240, shoes=0xF2F2F2,
+                            hair=0x5A3A22, hair_style="bald", eyes=0x4A2A14),           # after the training
+        leticia=ch.Look(skin="light", shirt=0xFF6FA8, pants=0xFF6FA8, shoes=0xFFFFFF, hair=0xE8C15A, hair_style="long",
+                        dress=0xFF6FA8, eyes=0x2F7FB5, height=0.95),
     )
 
 

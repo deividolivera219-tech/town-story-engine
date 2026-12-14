@@ -32,6 +32,10 @@ SFX = {
     'beep': lambda: np.concatenate([tone(880, 0.12, 0.003, (1, 0.3)), np.zeros(int(0.08 * SR)), tone(660, 0.25, 0.003, (1, 0.3))]) * 0.6,
     'fall': lambda: np.sin(2 * np.pi * np.cumsum(1100 - 800 * (t_(0.5) / 0.5)) / SR) * np.sin(np.pi * t_(0.5) / 0.5) * 0.6,
     'tick': lambda: tone(2400, 0.04, 0.001, (1,)) * 0.5,
+    'coin': lambda: np.concatenate([tone(1976, 0.07, 0.001, (1, 0.3)), tone(2637, 0.35, 0.001, (1, 0.3))]) * 0.6,
+    'camera': lambda: np.concatenate([noise(0.02) * env(0.02, 0.001), np.zeros(int(0.05 * SR)), noise(0.04) * env(0.04, 0.001)]) * 0.8,
+    'applause': lambda: sum(np.pad(noise(0.03) * env(0.03, 0.001), (int(d * SR), int((2.0 - d) * SR))) for d in rs.uniform(0, 1.9, 90)) * np.minimum(1, (2.03 - t_(2.03)) / 0.6) * 0.5,
+    'roar': lambda: smooth(noise(1.6), 25) * (1 + 0.6 * np.sin(2 * np.pi * 9 * t_(1.6))) * env(1.6, 0.08) * 5 + np.sign(np.sin(2 * np.pi * np.cumsum(70 + 20 * np.sin(2 * np.pi * 3 * t_(1.6))) / SR)) * env(1.6, 0.08) * 0.3,
 }
 def bed(d):  # 112 bpm, C major I-V-vi-IV, marimba plucks + soft bass + shaker. Deliberately simple and quiet.
     out = np.zeros(int(d * SR) + SR); beat = 60 / 112; chords = [[261.6, 329.6, 392.0], [196.0, 246.9, 293.7], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6]]
