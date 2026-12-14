@@ -209,12 +209,8 @@ def main():
                             times[(i0, j)] = [ws_ + sh, we_ + sh]
                     last = le
             else:                                    # placeholder: silence as long as the line would be
-                d = 0.16 * sum(N.weight(t) for t in lines[i0])
-                pieces.append(np.zeros(int((0.45 + d) * SR), np.float32))
-                wt = words_in([[0.0, d]], lines[i0])
-                for j, (ws_, we_) in enumerate(wt):
-                    times[(i0, j)] = [pos + 0.45 + ws_, pos + 0.45 + we_]
-                pos += 0.45 + d
+                for j in range(len(lines[i0])):     # no audio: no time either (no pause before Lucas)
+                    times[(i0, j)] = [pos, pos]
             i = i0 + 1
             if True:
                 a, b = gl[LUCAS.index(i)]
@@ -222,7 +218,7 @@ def main():
                 wt = words_in(R, lines[i])
                 last = None
                 for (ls, le) in R:
-                    sh = put(luc, ls, le, 0.55 if last is None else min(0.35, ls - last))
+                    sh = put(luc, ls, le, 0.35 if last is None else min(0.35, ls - last))
                     for j, (ws_, we_) in enumerate(wt):
                         if ls - 0.001 <= ws_ < le + 0.001:
                             times[(i, j)] = [ws_ + sh, we_ + sh]
@@ -249,7 +245,8 @@ def main():
             toks.append(t)
             tt.append([round(times[(i, j)][0] / speed, 3), round(times[(i, j)][1] / speed, 3)])
     for k in range(1, len(tt)):                  # keep starts increasing
-        tt[k][0] = max(tt[k][0], tt[k - 1][0] + 0.02)
+        tt[k][0] = max(tt[k][0], tt[k - 1][0] + 0.005)
+        tt[k][1] = max(tt[k][1], tt[k][0])
     json.dump(dict(words=toks, times=tt, duration=round(dur0 / speed, 3), lines=[len(ln) for ln in lines]),
               open(os.path.join(CLIP, "timings.json"), "w"), indent=0)
     print("length %.1fs -> %.1fs (speed %.3f); Lucas after narrator pauses %s"
