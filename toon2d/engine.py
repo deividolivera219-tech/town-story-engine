@@ -13,6 +13,7 @@ from multiprocessing import Pool
 
 from . import character as ch
 from . import scenes
+from . import scenes2
 from .gfx import (INK, fill, stroke, col, shape, ellipse_path, poly_path, rrect_path, circle, ease, ease_out,
                   back_out, lerp)
 
@@ -52,6 +53,11 @@ class Actor(Keyed):
     def __init__(self, look, **pose):
         super().__init__(**dict(ch.POSE, **pose))
         self.look = look
+        self.talks = []
+
+    def talk(self, t0, t1):
+        self.talks.append((t0, t1))
+        return self
 
     def walk(self, t0, t1, x1, kind="walk", y1=None):
         vals = dict(x=x1)
@@ -76,6 +82,9 @@ class Actor(Keyed):
                 p["jump"] = p["jump"] + abs(ph) * (10 if kind == "walk" else 26) * k
                 if kind == "run":
                     p["lean"] = p["lean"] + 7 * (1 if p.get("dir", -1) > 0 else -1) * k
+        for (t0, t1) in self.talks:
+            if t0 <= t < t1:
+                p["talk"] = abs(math.sin((t - t0) * 17))
         # idle life: breathing + blinking
         p["squash"] = p["squash"] * (1 + 0.012 * math.sin(t * 3.1 + self.blink_off))
         bt = (t + self.blink_off) % 3.1
@@ -213,8 +222,8 @@ def fx_speed(c, u, x, y, s=1.0):
 
 
 FX = {"sparkle": fx_sparkle, "shine": fx_shine, "hearts": fx_hearts, "burst": fx_burst, "dust": fx_dust,
-      "dirt": fx_dirt, "rays": fx_rays, "speed": fx_speed}
-FX_LAYER = {"rays": "back", "speed": "screen"}
+      "dirt": fx_dirt, "rays": fx_rays, "speed": fx_speed, "rain": scenes2.rain}
+FX_LAYER = {"rays": "back", "speed": "screen", "rain": "screen"}
 
 
 # =========================================================================== film
@@ -223,6 +232,7 @@ class Film:
         self.duration, self.fps = duration, fps
         self.actors, self.props, self.shots, self.fx = {}, {}, [], []
         self.punches, self.shakes, self.sfx, self.fronts = [], [], [], {}
+        self.captions = []
 
     def actor(self, name, look, **pose):
         self.actors[name] = Actor(look, **pose)
@@ -331,6 +341,9 @@ def draw_frame(film, t, c):
     tint = skia.Paint(Color=col(0xFFE9C4, 26))
     tint.setBlendMode(skia.BlendMode.kMultiply)
     c.drawRect(skia.Rect.MakeWH(W, H), tint)
+    for cap in film.captions:
+        if cap[0] <= t < cap[1]:
+            draw_caption(c, t, cap)
 
 
 _FILM = None
@@ -358,3 +371,101 @@ def render(film, out, jobs=None, only=None):
     with Pool(jobs) as pool:
         done = sum(pool.map(_work, [(out, ch_) for ch_ in chunks if ch_]))
     return done
+
+
+# =========================================================================== captions (drawn in the frame)
+from .gfx import font as _font, text as _text
+
+
+def _caption_words(c, words, active, y, size, t_in):
+    f = _font(size, "Montserrat-900.ttf")
+    gap = size * 0.28
+    widths = [f.measureText(w) for w in words]
+    total = sum(widths) + gap * (len(words) - 1)
+    lines, cur, cw = [], [], 0.0
+    for i, w_ in enumerate(widths):                       # wrap to 900 px
+        if cur and cw + gap + w_ > 900:
+            lines.append(cur)
+            cur, cw = [], 0.0
+        cur.append(i)
+        cw += (gap if len(cur) > 1 else 0) + w_
+    lines.append(cur)
+    for li, line in enumerate(lines):
+        lw = sum(widths[i] for i in line) + gap * (len(line) - 1)
+        x = W / 2 - lw / 2
+        yy = y + li * size * 1.15
+        for i in line:
+            pop = 1.0
+            if i == active:
+                pop = 1.0 + 0.12 * max(0.0, 1 - t_in / 0.12)
+            c.save()
+            c.translate(x + widths[i] / 2, yy - size * 0.35)
+            c.scale(pop, pop)
+            c.translate(-(x + widths[i] / 2), -(yy - size * 0.35))
+            c.drawString(words[i], x + 3, yy + 6, f, fill(0x000000, 90))
+            c.drawString(words[i], x, yy, f, stroke(0x221A20, size * 0.2))
+            c.drawString(words[i], x, yy, f, fill(0xFFD43B if i == active else 0xFFFFFF))
+            c.restore()
+            x += widths[i] + gap
+
+
+def draw_caption(c, t, cap):
+    t0, t1, txt, style = cap[:4]
+    u = t - t0
+    if style == "words":                                    # cap[4] = list of (word, start)
+        group = cap[4]
+        active = max([i for i, (w_, s_) in enumerate(group) if s_ <= t] or [0])
+        _caption_words(c, [w_ for w_, s_ in group], active, 1560, 84, t - group[active][1])
+        return
+    k = back_out(min(1.0, u / 0.25))
+    if style == "rule":
+        f = _font(50, "Montserrat-900.ttf")
+        words, lines, cur = txt.split(), [], ""
+        for w_ in words:
+            if cur and f.measureText(cur + " " + w_) > 900:
+                lines.append(cur)
+                cur = w_
+            else:
+                cur = (cur + " " + w_).strip()
+        lines.append(cur)
+        h = 70 * len(lines) + 40
+        c.save()
+        c.translate(W / 2, 250)
+        c.scale(k, k)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-500, -h / 2, 500, h / 2), 28, 28), fill(0x221A20, 200))
+        for i, ln in enumerate(lines):
+            yy = -h / 2 + 20 + 52 + i * 70
+            lw = f.measureText(ln)
+            c.drawString(ln, -lw / 2, yy, f, fill(0xFFD43B))
+        c.restore()
+    elif style == "name":
+        f = _font(110, "Montserrat-900.ttf")
+        lw = f.measureText(txt)
+        c.save()
+        c.translate(W / 2, 470)
+        c.rotate(-4)
+        c.scale(k, k)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-lw / 2 - 50, -100, lw / 2 + 50, 40), 30, 30),
+                    fill(0xFFD43B))
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-lw / 2 - 50, -100, lw / 2 + 50, 40), 30, 30),
+                    stroke(0x221A20, 10))
+        c.drawString(txt, -lw / 2, 0, f, fill(0x221A20))
+        c.restore()
+    elif style == "pow":
+        lines = txt.split("|")
+        size = 120
+        while max(_font(size, "Montserrat-900.ttf").measureText(l_) for l_ in lines) > 900:
+            size -= 6
+        f = _font(size, "Montserrat-900.ttf")
+        c.save()
+        c.translate(W / 2, 560)
+        c.rotate(-7 + 2 * math.sin(u * 20) * max(0, 1 - u * 2))
+        c.scale(k, k)
+        for i, ln in enumerate(lines):
+            lw = f.measureText(ln)
+            yy = i * size * 1.08
+            c.drawString(ln, -lw / 2 + 6, yy + 8, f, fill(0x000000, 110))
+            c.drawString(ln, -lw / 2, yy, f, stroke(0x221A20, 30))
+            c.drawString(ln, -lw / 2, yy, f, stroke(0xE2453C, 14))
+            c.drawString(ln, -lw / 2, yy, f, fill(0xFFE066))
+        c.restore()

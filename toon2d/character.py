@@ -13,7 +13,8 @@ SKIN = {"light": 0xF6C9A4, "tan": 0xE3A877, "brown": 0xB97A50, "dark": 0x7E4E31}
 POSE = dict(x=0.0, y=0.0, s=1.0, lean=0.0, squash=1.0, jump=0.0, flip=1,
             armL=8.0, armR=8.0, elbL=10.0, elbR=10.0, legL=3.0, legR=3.0,
             tilt=0.0, turn=0.0, nod=0.0, lookx=0.0, looky=0.0, blink=0.0, talk=0.0,
-            expr="smile", buff=0.0, back=0, hand_front=1, shake=0.0)
+            expr="smile", buff=0.0, back=0, hand_front=1, shake=0.0, pants=0.0, abs=0.0, ripped=0.0, balloons=0,
+            hold=None)
 
 
 class Look:
@@ -85,7 +86,10 @@ def draw(c, look, p, t=0.0):
         hx = side * min(tw_bot / 2 - leg_w / 2, 34 + 10 * max(b, 0))
         a = math.radians(p[key])
         fx, fy = hx + side * math.sin(a) * LEG_L, hip_y + math.cos(a) * LEG_L
-        capsule(c, hx, hip_y + 10, fx, fy - leg_w * 0.3, leg_w, look.pants, k=0.08)
+        down = p["pants"] > 0.5 and look.dress is None
+        capsule(c, hx, hip_y + 10, fx, fy - leg_w * 0.3, leg_w, look.skin if down else look.pants, k=0.08)
+        if down:
+            shape(c, rrect_path(fx - leg_w * 0.9, fy - 46, leg_w * 1.8, 34, 16), look.pants, k=0.1)
         shape(c, rrect_path(fx - leg_w * 0.55 + side * 8, fy - 26, leg_w * 1.1 + 6, 30, 14), look.shoes)
     # ---- dress / skirt over the legs
     if look.dress is not None:
@@ -109,6 +113,26 @@ def draw(c, look, p, t=0.0):
         shape(c, ap, 0xFFFFFF, k=0.04)
     if "collar" in look.extras and not p["back"]:
         shape(c, poly_path([(-30, top), (0, top + 26), (30, top)]), 0xFFFFFF, w=5)
+    if p["pants"] > 0.5 and look.dress is None and not p["back"]:     # boxers with hearts
+        bw = max(tw_bot, 70) + 10
+        bx = rrect_path(-bw / 2, hip_y - 10, bw, 62, 16)
+        shape(c, bx, 0xFFFFFF, k=0.05)
+        for hx_ in (-bw * 0.25, bw * 0.2):
+            _heart(c, hx_, hip_y + 22, 9, 0xF0506E)
+    if p["abs"] > 0.02 and not p["back"]:     # six-pack
+        a = int(255 * min(1.0, p["abs"]))
+        aw = tw_bot * 0.17
+        for row in range(3):
+            for s_ in (-1, 1):
+                r = rrect_path(s_ * aw * 1.1 - aw, top + th * 0.42 + row * th * 0.17, aw * 2 - 4, th * 0.14, 8)
+                c.drawPath(r, fill(shade(look.shirt, -0.12), a))
+                c.drawPath(r, stroke(INK, 4, a))
+    if p["ripped"] > 0.5 and not p["back"]:   # torn shoulders: jagged skin patches
+        for s_ in (-1, 1):
+            x0 = s_ * tw_top / 2
+            pts = [(x0, top + 4), (x0 - s_ * 34, top + 2), (x0 - s_ * 24, top + 16), (x0 - s_ * 40, top + 26),
+                   (x0 - s_ * 22, top + 38), (x0 - s_ * 30, top + 54), (x0, top + 60)]
+            shape(c, poly_path(pts), look.skin, w=5, k=0.05)
     if b > 0.4 and not p["back"]:            # pecs + abs lines when buff
         k = min(1.0, (b - 0.4) / 0.8)
         pw = tw_top * 0.22
@@ -129,6 +153,18 @@ def draw(c, look, p, t=0.0):
             circle(c, bx, by, arm_w * (0.42 + 0.16 * min(b, 2)), look.sleeve, w=LW)
         capsule(c, ex, ey, hx, hy, arm_w * 0.92, look.sleeve, k=0.10)
         circle(c, hx, hy, 22 + 6 * max(b, 0) - 6 * max(-b, 0), look.skin, w=LW)
+        if p["balloons"] and not p["back"]:          # balloon "muscles" on the upper arm
+            for k_, idx in ((0, 1 if side < 0 else 2),):
+                if p["balloons"] > idx:
+                    bx, by = (sx + ex) / 2, (sy + ey) / 2
+                    _balloon(c, bx, by, 44, BALLOON[idx])
+    if p["balloons"] and not p["back"]:              # chest + belly balloons under the hoodie
+        for idx, (bx, by, r) in ((0, (-34, top + 60, 46)), (3, (34, top + 60, 46)), (4, (0, top + 125, 50))):
+            if p["balloons"] > idx:
+                _balloon(c, bx, by, r, BALLOON[idx], cloth=look.shirt)
+    if p["hold"]:
+        hp = hand_points(look, p)
+        p["hold"](c, *hp["R"])
     # ---- head
     hy = top - HEAD_R * 0.86 + p["nod"] * 0.2
     c.save()
@@ -426,3 +462,12 @@ def _chef_hat(c, x, y, R):
     for dx, dy, r in ((-48, -R * 1.25, 46), (48, -R * 1.25, 46), (0, -R * 1.45, 56)):
         circle(c, x + dx, y + dy, r, 0xFFFFFF, k=0.05)
     shape(c, band, 0xFFFFFF, k=0.05)
+
+
+BALLOON = [0xE2453C, 0xF2C94C, 0x3C8FE2, 0x4CB050, 0xE8457A]
+
+
+def _balloon(c, x, y, r, color, cloth=None):
+    """A balloon stuffed under the shirt (cloth colour) or bulging on the arm."""
+    shape(c, ellipse_path(x, y, r, r * 0.92), cloth if cloth is not None else color, w=LW, k=0.18)
+    c.drawOval(skia.Rect.MakeXYWH(x - r * 0.55, y - r * 0.6, r * 0.35, r * 0.25), fill(0xFFFFFF, 150))
