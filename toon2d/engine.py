@@ -363,7 +363,10 @@ def _work(args):
     for f in frames:
         t = (f - 1) / _FILM.fps
         draw_frame(_FILM, t, c)
-        surf.makeImageSnapshot().save(os.path.join(out, "%04d.png" % f), skia.kPNG)
+        if getattr(_FILM, "frame_ext", "png") == "jpg":      # long films: ~5x less disk than PNG
+            surf.makeImageSnapshot().save(os.path.join(out, "%04d.jpg" % f), skia.kJPEG, 95)
+        else:
+            surf.makeImageSnapshot().save(os.path.join(out, "%04d.png" % f), skia.kPNG)
     return len(frames)
 
 

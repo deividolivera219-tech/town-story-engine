@@ -25,6 +25,11 @@ SFX = {
     'thud': lambda: np.sin(2 * np.pi * np.cumsum(120 * np.exp(-t_(0.25) * 14) + 45) / SR) * env(0.25, 0.002) * 1.4,
     'sad': lambda: np.concatenate([tone(392, 0.28, 0.01, (1, 0.5)), tone(311, 0.5, 0.01, (1, 0.5))]) * 0.6,
     'rise': lambda: np.sin(2 * np.pi * np.cumsum(300 + 900 * (t_(0.5) / 0.5) ** 2) / SR) * np.sin(np.pi * t_(0.5) / 0.5) * 0.6,   # floating up, growing
+    'zap': lambda: smooth(noise(0.4), 3) * (np.abs(np.sin(2 * np.pi * 23 * t_(0.4))) > 0.4) * env(0.4, 0.002) * 1.2,   # electricity, powers
+    'powerdown': lambda: np.sign(np.sin(2 * np.pi * np.cumsum(420 * np.exp(-t_(1.1) * 2.2) + 40) / SR)) * env(1.1, 0.01) * 0.35,   # machine / armor dying
+    'boom': lambda: smooth(noise(1.2), 40) * env(1.2, 0.003) * 6 + np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t_(1.2) * 3) + 30) / SR) * env(1.2, 0.003) * 1.5,
+    'crickets': lambda: np.concatenate([np.sin(2 * np.pi * 4300 * t_(0.12)) * (np.sin(2 * np.pi * 60 * t_(0.12)) > 0) * env(0.12, 0.005) * 0.5, np.zeros(int(0.25 * SR))] * 4),
+    'beep': lambda: np.concatenate([tone(880, 0.12, 0.003, (1, 0.3)), np.zeros(int(0.08 * SR)), tone(660, 0.25, 0.003, (1, 0.3))]) * 0.6,
     'fall': lambda: np.sin(2 * np.pi * np.cumsum(1100 - 800 * (t_(0.5) / 0.5)) / SR) * np.sin(np.pi * t_(0.5) / 0.5) * 0.6,
     'tick': lambda: tone(2400, 0.04, 0.001, (1,)) * 0.5,
 }

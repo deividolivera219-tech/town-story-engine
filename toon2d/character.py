@@ -19,7 +19,8 @@ POSE = dict(x=0.0, y=0.0, s=1.0, lean=0.0, squash=1.0, jump=0.0, flip=1,
 
 class Look:
     def __init__(self, skin="light", shirt=0x5BB6C9, pants=0xC9B48A, shoes=0x8B5A3C, hair=0x7A4A2A,
-                 hair_style="spiky", eyes=0x6B3E1E, extras=(), dress=None, sleeve=None, height=1.0, width=1.0):
+                 hair_style="spiky", eyes=0x6B3E1E, extras=(), dress=None, sleeve=None, height=1.0, width=1.0, fx=None):
+        self.fx = fx or {}        # costume hooks: "back"/"body"(c, look, p, dims, top, hip_y), "head"(c, look, p, x, y, R)
         self.skin = SKIN.get(skin, skin)
         self.shirt, self.pants, self.shoes, self.hair = shirt, pants, shoes, hair
         self.hair_style, self.eyes, self.extras, self.dress = hair_style, eyes, set(extras), dress
@@ -79,6 +80,9 @@ def draw(c, look, p, t=0.0):
     # ---- shadow
     c.drawOval(skia.Rect.MakeLTRB(-110 - 30 * max(b, 0), -14, 110 + 30 * max(b, 0), 14),
                fill(0x000000, int(50 / (1 + p["jump"] / 150))))
+    dims = (tw_top, tw_bot, arm_w, th, leg_w)
+    if "back" in look.fx:
+        look.fx["back"](c, look, p, dims, top, hip_y)
     if look.hair_style == "long" and not p["back"]:
         _long_hair_back(c, look, top, p)
     # ---- legs
@@ -139,7 +143,8 @@ def draw(c, look, p, t=0.0):
         for s in (-1, 1):
             c.drawArc(skia.Rect.MakeXYWH(s * pw * 1.05 - pw, top + 26, pw * 2, pw * 1.1), 20 if s < 0 else 20,
                       140, False, stroke(INK, 5, int(200 * k)))
-    # ---- neck
+    if "body" in look.fx:
+        look.fx["body"](c, look, p, dims, top, hip_y)
     # ---- arms
     for side, a_key, e_key in arms:
         sx, sy = side * (tw_top / 2 - arm_w * 0.35), top + arm_w * 0.55
@@ -219,6 +224,8 @@ def _head(c, look, p, x, y, t):
         c.drawLine(fx - 8, y - 8, fx + 8, y - 8, stroke(INK, 6))
     if "chef_hat" in look.extras:
         _chef_hat(c, x, y, R)
+    if "head" in look.fx:
+        look.fx["head"](c, look, p, fx, y, R)
 
 
 def _eye(c, x, y, p, look, kind, side):
