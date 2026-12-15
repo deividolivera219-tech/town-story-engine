@@ -1004,7 +1004,7 @@ def build():
     sh(t, BLACK, "praca", (300, G - 430, 1.1), (520, 900, 0.72), cast=["amigo", "cecilia"],
        props=["petro"] + names)
     ui((BLACK, END + 1, lambda c, tt: c.drawRect(skia.Rect.MakeWH(1080, 1920), fill(0x000000))),
-       tag(BLACK + 0.05, END + 1, "CONFESSE ANTES QUE SEJA TARDE!"))
+       rule(BLACK + 0.05, END + 1, "CONFESSE ANTES QUE SEJA TARDE!"))
     sfx((BLACK - 0.2, "boom", 0.5))
 
     # ===================================================================== captions: one word at a time
