@@ -745,7 +745,7 @@ def build():
     f.shake(t + 0.1, 0.5, 15)
     sh(t, w(14, "e") - 0.05, "corredor", (540, G - 400, 0.98), (540, G - 400, 1.02),
        cast=["beto", "cecilia", "e1", "e4", "e5", "e6"])
-    sfx((t + 0.05, "fire_alarm", 0.6), (t + 0.3, "laugh_crowd", 0.3))
+    sfx((t + 0.3, "laugh_crowd", 0.3))
     for k in range(8):
         sfx((t + 0.25 + k * 0.1, "step_concrete", 0.4))
     ui(pow_(t + 0.1, w(14, "e") - 0.05, "TRIIIM!"))
