@@ -74,6 +74,9 @@ def draw(c, look, p, t=0.0):
     c.translate(p["x"] + (math.sin(t * 60) * 6 * p["shake"]), p["y"] - p["jump"])
     c.scale(p["s"] * p["flip"] * look.height ** 0.3, p["s"] * p["squash"] * look.height)
     c.rotate(p["lean"])
+    inv = p.get("inv", 0.0)                          # invisible: a faint ghost; what he holds stays solid
+    if inv > 0.01:
+        c.saveLayerAlpha(None, int(255 * (1 - 0.62 * min(inv, 1.0))))
 
     hip_y = -LEG_L
     top = hip_y - th
@@ -170,7 +173,7 @@ def draw(c, look, p, t=0.0):
         for idx, (bx, by, r) in ((0, (-34, top + 60, 46)), (3, (34, top + 60, 46)), (4, (0, top + 125, 50))):
             if p["balloons"] > idx:
                 _balloon(c, bx, by, r, BALLOON[idx], cloth=look.shirt)
-    if p["hold"]:
+    if p["hold"] and inv <= 0.01:
         hp = hand_points(look, p)
         p["hold"](c, *hp["R"])
     # ---- head
@@ -181,6 +184,16 @@ def draw(c, look, p, t=0.0):
     c.translate(0, -(top + 6))
     _head(c, look, p, 0, hy, t)
     c.restore()
+    if inv > 0.01:
+        c.restore()
+        if p["hold"]:
+            p["hold"](c, *hand_points(look, p)["R"])
+    if p.get("over"):                                # something worn on top of the head (stays visible)
+        c.save()
+        if p["flip"] < 0:
+            c.scale(-1, 1)                           # keep its writing readable
+        p["over"](c, 0, hy)
+        c.restore()
     c.restore()
 
 
