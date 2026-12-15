@@ -365,7 +365,7 @@ def build():
     put(joa, t, 560, G - 10, expr="joy", flip=-1)
     wave(joa, t + 0.6, B1[4])
     sh(t, B1[4], "house_simple", (420, G - 430, 1.05), (460, G - 430, 1.1), cast=["beto", "joao"])
-    ui(name(w(4, 9) - 0.1, B1[4] + 0.6, "JOÃO, O MELHOR AMIGO"))
+    ui(name(w(4, 9) - 0.1, B1[4] + 0.6, "JOÃO"))
     sfx((t + 0.3, "door_open", 0.6))
     steps(t, B1[4] - 0.3, 0.25, 0.3)
     t = B0[5]                                                                  # in through the hallway
