@@ -329,7 +329,7 @@ def build():
         g_.at(t, 0, x=640 + k * 220, y=G + 40, flip=-1)
     arm("n2", t, 300, G + 20, expr="cry", flip=1)
     arm("n3", t, 140, G + 60, expr="worried", flip=1)
-    strike("n2", t + 0.3, 640, G - 200, "punch")
+    strike("n2", t + 0.3, 640, G - 200, "burst")
     A["n2"].at(t + 0.8, 0.2, "out", x=220, lean=-20)
     f.effect(t + 0.9, "sweat", w(8, "beto") - t - 0.9, x=300, y=G - 560, s=0.8)
     sh(t, w(8, "beto") - 0.05, "masmorra", (520, G - 400, 0.9), (520, G - 400, 0.95), cast=["n2", "n3"], props=GOB[:2])
