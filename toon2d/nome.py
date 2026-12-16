@@ -393,7 +393,6 @@ def build():
     TG["beto"].at(w(17, "gritar"), 0.1, q=0.0)
     bet.talk(t + 0.1, B1[17] - 0.1)
     f.effect(w(17, "gritar"), "wave", 1.2, x=540, y=G - 600, s=1.4)
-    f.effect(w(17, "gritar"), "puf", 0.5, x=540, y=G - 560, s=0.7)
     sh(t, B1[17], "praca", (540, G - 560, 1.6), (540, G - 560, 1.75), cast=["beto"], props=["tg_beto"])
     sfx((w(17, "gritar"), "ui_maximize", 0.6), (w(17, "gritar"), "sparkle", 0.6))
     t = B0[18]
