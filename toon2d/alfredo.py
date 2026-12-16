@@ -1,5 +1,5 @@
 """'Beto descobriu que deixava todo mundo super-forte, mas Alfredo era o favorito da cidade!': in a town where love
-makes you weak, everyone melts near rich, handsome Alfredo. Beto has the opposite gift: people in love with him get
+makes you weak, everyone melts near rich, handsome Alfredo. Beto has the opposite curse: people who dislike him get
 super-strong. Admirers wreck the city, Beto hides in a supermarket, Alfredo mocks him and leaves in his limousine,
 and the girl who loves Beto shows up holding the whole supermarket. Narration: ElevenLabs "Will - Deep, Smooth and
 Affectionate".
@@ -132,7 +132,7 @@ def build():
     BAL = {k_: f.prop(k_, AA.balao(t_), x=-3000, y=G - 700, s=0.7, a=0.0, side=1.0, z=990)
            for k_, t_ in [("bcoit", "COITADO!"), ("btodo", "TODO MUNDO QUER"), ("btodo2", "FICAR PERTO DE MIM..."),
                           ("bfuja", "...E VOCÊ PRECISA"), ("bfuja2", "FUGIR DAS PESSOAS!"), ("bsair", "BETO, QUER SAIR COMIGO?"),
-                          ("bolha", "OLHA O QUE EU FAÇO POR VOCÊ!"), ("bpega", "PEGA ELE!"), ("buau", "UAU!")]}
+                          ("bolha", "OLHA ISSO, BETO!"), ("bpega", "PEGA ELE!"), ("buau", "UAU!")]}
 
     def bub(key, t0, t1, x, y, side=1, s=0.66):
         p = BAL[key]
@@ -308,13 +308,12 @@ def build():
     t = B0[8]
     m1, m2 = w(8, "ficou") - 0.05, w(8, "levantar") - 0.05
     put("beto", t, 330, expr="smile", lookx=0.5)
-    put("garota", t, 1100, expr="love", flip=-1, lookx=-0.6)
+    put("garota", t, 1100, expr="angry", flip=-1, lookx=-0.6)
     gar.walk(t + 0.05, m1 - 0.2, 680)
     carro.at(t, 0, x=900, y=G + 40, tilt=0.0)
-    love(t + 0.4, 820, G - 600, 0.7)
     sh(t, m1, "street", (560, G - 450, 1.0), (580, G - 450, 1.05), cast=["beto", "garota"], props=["carro"])
     steps(t + 0.05, m1 - 0.2, 0.2, 0.3)
-    put("garota", m1, 680, expr="love", flip=-1, lookx=-0.6)
+    put("garota", m1, 680, expr="angry", flip=-1, lookx=-0.6)
     grow("garota", m1 + 0.25, 1.9)
     A["garota"].at(m1 + 0.6, 0.3, expr="effort", **FLEX)
     sh(m1, m2, "street", cl(680, "garota", 1.7), cl(680, "garota", 1.85), cast=["garota"])
@@ -322,13 +321,13 @@ def build():
     put("beto", t, 300, expr="shock", lookx=0.6)
     put("garota", t, 700, expr="effort", flip=-1, buff=1.9, armL=10, armR=10)
     carro.at(t, 0, x=760, y=G + 40, tilt=0.0)
-    A["garota"].at(t + 0.15, 0.3, "back", expr="joy", **LIFT)
+    A["garota"].at(t + 0.15, 0.3, "back", expr="smug", **LIFT)
     carro.at(t + 0.15, 0.35, "back", x=700, y=G - 590, tilt=-6)
     f.effect(t + 0.15, "dust", 0.8, x=760, y=G, s=1.2)
     sh(t, B1[8], "street", (540, G - 520, 0.9), (540, G - 520, 0.98), cast=["beto", "garota"], props=["carro"])
     sfx((t + 0.15, "metal_heavy", 0.6), (t + 0.2, "whoosh", 0.4))
     ui(pow_(t + 0.3, B1[8], "UM CARRO?!"))
-    RULES.append(rule(B0[8], B1[8], "PESSOAS APAIXONADAS POR BETO FICAM EXTREMAMENTE FORTES PERTO DELE"))
+    RULES.append(rule(B0[8], B1[8], "QUEM NÃO GOSTA DO BETO FICA EXTREMAMENTE FORTE PERTO DELE"))
 
     # ===================================================================== 8. Beto is scared (L9)
     t = B0[9]
@@ -340,20 +339,19 @@ def build():
     f.shake(t + 0.1, 0.3, 14)
     gone(carro, B1[9])
 
-    # ===================================================================== 9. everyone in love with him gets strong (L10)
+    # ===================================================================== 9. everyone who dislikes him gets strong (L10)
     t = B0[10]
     m = w(10, "ficavam") - 0.05
     put("beto", t, 540, expr="worried")
     for k, n in enumerate(FANS[:4]):
         x = (-150, 60, 1020, 1230)[k]
-        put(n, t, x, expr="love", flip=1 if x < 540 else -1, lookx=0.6 if x < 540 else -0.6)
+        put(n, t, x, expr="angry", flip=1 if x < 540 else -1, lookx=0.6 if x < 540 else -0.6)
         A[n].walk(t + 0.1, m - 0.1, (230, 380, 700, 850)[k])
-        love(t + 0.4 + k * 0.2, (230, 380, 700, 850)[k], G - 600, 0.6)
     sh(t, m, "street", (540, G - 450, 1.0), (540, G - 450, 1.05), cast=["beto"] + FANS[:4])
     steps(t + 0.1, m - 0.1, 0.15, 0.35)
     for k, n in enumerate(FANS[:4]):                                         # closer = bigger muscles
         x = (230, 380, 700, 850)[k]
-        put(n, m, x, expr="love", flip=1 if x < 540 else -1, buff=0.3)
+        put(n, m, x, expr="angry", flip=1 if x < 540 else -1, buff=0.3)
         A[n].at(m + 0.2 + k * 0.25, 0.3, "back", buff=(1.0, 1.9, 1.9, 1.0)[k], expr="effort", **FLEX)
         sfx((m + 0.2 + k * 0.25, "grow", 0.4))
     put("beto", m, 540, expr="worried")
@@ -377,9 +375,8 @@ def build():
     put("beto", t, 540, expr="worried")
     for k, n in enumerate(FANS + ["garota", "rapaz"]):
         x = (40, 200, 360, 720, 880, 1040, 260, 820)[k]
-        put(n, t, x, y=G + (120 if k >= 6 else 0), expr="love", buff=1.6, flip=1 if x < 540 else -1,
+        put(n, t, x, y=G + (120 if k >= 6 else 0), expr="angry", buff=1.6, flip=1 if x < 540 else -1,
             lookx=0.6 if x < 540 else -0.6, **(FLEX if k % 2 else ARMS_UP))
-        love(t + 0.1 + k * 0.12, x, G - 620, 0.5)
     sh(t, m, "avenida", (540, G - 440, 0.92), (540, G - 440, 0.98), cast=["beto"] + FANS + ["garota", "rapaz"])
     sfx((t + 0.1, "laugh_crowd", 0.4))
     put("beto", m, 540, expr="shock", armL=150, elbL=120, armR=150, elbR=120)
@@ -418,7 +415,7 @@ def build():
     t = m2
     ent.at(t, 0, x=760)
     predio.at(t, 0, x=-3000)
-    put("e8", t, 340, expr="joy", buff=1.9, **ARMS_UP)
+    put("e8", t, 340, expr="smug", buff=1.9, **ARMS_UP)
     put("beto", t, 820, expr="cry", flip=-1, armL=150, elbL=120, armR=150, elbR=120)
     f.effect(t + 0.1, "fire", 1.6, x=760, y=G - 120, s=0.8)
     f.effect(t, "smoke", 1.6, x=600, y=G - 800, s=1.2)
@@ -558,17 +555,16 @@ def build():
     t = B0[23]
     m = w(23, "levantando") - 0.05
     put("beto", t, 300, expr="sad")
-    put("garota", t, 1150, expr="love", flip=-1, buff=0.5)
+    put("garota", t, 1150, expr="smug", flip=-1, buff=0.5)
     gar.walk(t + 0.1, m - 0.1, 760)
     merc.at(t, 0, x=540, y=G - 20, tilt=0.0, s=0.9)
-    love(t + 0.6, 900, G - 620, 0.7)
     sh(t, m, "street", (540, G - 520, 0.92), (560, G - 520, 0.98), cast=["beto", "garota"], props=["merc"])
     steps(t + 0.1, m - 0.1, 0.2, 0.3)
     t = m                                                                    # she lifts the whole supermarket
     put("beto", t, 260, y=G + 120, expr="shock", lookx=0.6)
     put("garota", t, 640, expr="effort", buff=2.2, flip=-1, s=1.15, armL=10, armR=10)
     merc.at(t, 0, x=640, y=G - 20, tilt=0.0, s=0.9)
-    A["garota"].at(t + 0.15, 0.35, "back", expr="love", **LIFT)
+    A["garota"].at(t + 0.15, 0.35, "back", expr="smug", **LIFT)
     merc.at(t + 0.15, 0.45, "back", y=G - 640, tilt=-4, s=0.75)
     f.effect(t + 0.15, "dust", 1.0, x=640, y=G, s=1.8)
     f.shake(t + 0.15, 0.5, 26)
@@ -576,11 +572,10 @@ def build():
     sfx((t + 0.15, "metal_heavy", 0.8), (t + 0.3, "grow", 0.5))
     ui(pow_(t + 0.5, B1[23], "O SUPERMERCADO INTEIRO?!"))
     t = B0[24]                                                               # "Beto, quer sair comigo?"
-    put("garota", t, 640, expr="love", buff=2.2, flip=-1, s=1.15, **LIFT)
+    put("garota", t, 640, expr="smug", buff=2.2, flip=-1, s=1.15, **LIFT)
     merc.at(t, 0, x=640, y=G - 640, tilt=-4, s=0.75)
     gar.talk(w(25), w(25, -1) + 0.4)
     A["garota"].at(t + 0.2, 0.3, tilt=-8)
-    love(t + 0.3, 640, G - 520, 1.0)
     sh(t, B1[25], "street", (600, G - 620, 0.95), (600, G - 620, 1.02), cast=["garota"], props=["merc"])
     bub("bsair", w(25) - 0.05, B1[25], 600, G - 230, side=1, s=1.05)
     sfx((w(25), "ui_pop", 0.5))
