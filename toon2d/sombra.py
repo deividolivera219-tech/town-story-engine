@@ -470,10 +470,10 @@ def build():
     mid = (BLACK + END) / 2
     put("beto", t, 300, expr="sad", blush=1, lookx=0.6)
     put("sombra", t, 620, expr="angry", hold=SA.cartaz, **dict(armR=170, elbR=0))
-    sh(t, BLACK, "praca", (470, G - 700, 1.05), (470, G - 700, 1.12), cast=ALL, props=LB)
+    sh(t, BLACK, "praca", (540, G - 700, 1.05), (540, G - 700, 1.1), cast=ALL, props=LB)
     ui(pow_(mid, END + 1, "VERGONHA!"))
     put("beto", BLACK, 300, expr="cry", blush=1, shake=0.3, lookx=0.6)
-    sh(BLACK, mid, "praca", (470, G - 720, 1.15), (470, G - 720, 1.2), cast=ALL, props=LB)
+    sh(BLACK, mid, "praca", (560, G - 720, 1.12), (560, G - 720, 1.16), cast=ALL, props=LB)
     sh(mid, END, "praca", cl(320, "beto", 1.9), cl(320, "beto", 2.1), cast=["beto"])
     sfx((t + 0.3, "boing", 0.6), (BLACK, "laugh_crowd", 0.4))
     for r in RULES:
