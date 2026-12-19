@@ -413,6 +413,43 @@ def fly_to(a, t, h, dur=0.5):
     _fly_layer(a)
 
 
+# ------------------------------------------------------------------ body changes (fortes video, 2026-12)
+# a.body_keys {"buff": [(t, value, dur)], "pants": [...], "abs": [...], "balloons": [...]} -> baked per actor.
+# buff: 1 = giant and muscly, 0 = normal, -1 = skinny as a stick. pants 1 = shorts at the ankles.
+# abs 1 = six-pack. balloons = how many balloons stuffed under the shirt. Rendered by blender_render (_body_kit).
+
+def body_to(a, t, key, val, dur=0.45):
+    if not hasattr(a, "body_keys"):
+        a.body_keys = {}
+    a.body_keys.setdefault(key, [(0.0, getattr(a, "body_start", {}).get(key, 0.0), 0.0)])
+    a.body_keys[key].append((t, float(val), dur))
+
+
+def _body_at(a, key, t):
+    v = getattr(a, "body_start", {}).get(key, 0.0)
+    for (t0, val, dur) in sorted(getattr(a, "body_keys", {}).get(key, [])):
+        if t0 <= t:
+            v = val
+    return v
+
+
+def float_away(a, t0, dur, h, dx, dy):
+    """Additive root layer: lifted off the ground and carried away like a plastic bag in the wind (tumbling)."""
+    @a.layer
+    def fn(actor, t):
+        if t <= t0:
+            return {}
+        u = min(1.0, (t - t0) / dur)
+        e = 1 - (1 - u) ** 2
+        tt = t - t0
+        return {"root.z": h * e + 0.8 * math.sin(tt * 5.0) * e,
+                "root.x": dx * u + 1.2 * math.sin(tt * 3.1) * e,
+                "root.y": dy * u,
+                "root.yaw": 45 * math.sin(tt * 4.0) * e,
+                "torso.roll": 35 * math.sin(tt * 6.0) * e,
+                "torso.pitch": 25 * math.sin(tt * 4.3 + 1) * e}
+
+
 GIRTH_AT = 2.6     # sunk this deep (studs) = full belly (girth 1.0)
 BELLY = True       # plan.json "belly": false -> sinking does not grow a belly (e.g. grounded = sinks, not heavy)
 
@@ -474,6 +511,11 @@ def build_beat(plan, i):
         if name in actors:
             actors[name].bug_start = float(st)
             bug_to(actors[name], 0.0, float(st), 0.0)
+    for name, st in (b.get("body") or {}).items():      # "body": {"beto": {"buff": -1, "pants": 1}} = start state
+        if name in actors:
+            actors[name].body_start = dict(st)
+            for key, val in st.items():
+                body_to(actors[name], 0.0, key, val, 0.0)
     for name, h in (b.get("flying") or {}).items():     # "flying": {"fogg": 5} = starts the beat in the air
         if name in actors:
             actors[name].fly_start = float(h)
@@ -755,6 +797,48 @@ def build_beat(plan, i):
             S.effect(t, "sfx", name="ui_pop", gain=0.5)
         elif verb == "show":
             a.visible = [(0.0, False), (t, True)]
+        elif verb in ("buff", "thin"):               # {"to": 1.0, "dur": 0.45}: muscles (1 = huge) / skinny (-1)
+            v = d.get("to", 1.0 if verb == "buff" else -1.0)
+            body_to(a, t, "buff", v, d.get("dur", 0.45))
+            if d.get("sound", True):
+                S.effect(t, "sfx", name="grow" if v > _body_at(a, "buff", t) else "deflate", gain=d.get("gain", 0.7))
+            if v > 0.5 and d.get("dust", True):
+                S.effect(t + 0.1, "dust", pos=(a.value("root.x", t), a.value("root.y", t), 0.0), n=8, spread=2.0,
+                         size=0.6)
+            reactions.append((t, a))
+        elif verb == "pants_down":                   # shorts drop to the ankles: boxers on show
+            body_to(a, t, "pants", 1.0, 0.0)
+            S.effect(t, "sfx", name="fiiiu_down", gain=0.6)
+        elif verb == "pants_up":
+            body_to(a, t, "pants", 0.0, 0.0)
+        elif verb == "abs":                          # six-pack (tanquinho) pops onto the torso
+            body_to(a, t, "abs", d.get("to", 1.0), 0.0)
+            S.effect(t, "sparkle", pos=(a.value("root.x", t), a.value("root.y", t) + 0.8, 3.0), n=3, area=0.8)
+            S.effect(t, "sfx", name="ding", gain=0.35)
+        elif verb == "balloons":                     # {"n": 6}: balloons stuffed under the shirt (count shown)
+            body_to(a, t, "balloons", float(d.get("n", 6)), 0.0)
+            if d.get("sound", True):
+                S.effect(t, "sfx", name="rise", gain=0.4)
+        elif verb == "burst":                        # {"to": 0 left, "every": 0.18, "to": 0}: balloons burst
+            n0 = int(round(_body_at(a, "balloons", t)))
+            n1 = int(d.get("to", 0))
+            step = d.get("every", 0.17)
+            for k in range(n0 - n1):
+                tk = t + k * step
+                body_to(a, tk, "balloons", float(n0 - k - 1), 0.0)
+                S.effect(tk, "sfx", name="balloon_pop", gain=1.0)
+                S.effect(tk, "sparkle", pos=(a.value("root.x", tk), a.value("root.y", tk) + 0.8, 3.2), n=2,
+                         area=1.0)
+            reactions.append((t, a))
+        elif verb == "rip":                          # clothes tear at the shoulders: scraps burst out
+            px, py = a.value("root.x", t), a.value("root.y", t)
+            S.effect(t, "impact", pos=(px, py, 4.6))
+            S.effect(t, "dust", pos=(px, py, 4.4), n=10, spread=2.6, size=0.5)
+            S.effect(t, "sfx", name="rip", gain=0.9)
+        elif verb == "float_away":                   # {"to": [dx, dy], "h": 14, "dur": 2.2}: drifts off like a bag
+            float_away(a, t, d.get("dur", 2.2), d.get("h", 14.0), *d.get("to", [12.0, -6.0]))
+            S.effect(t, "sfx", name="fiiiu", gain=0.9)
+            reactions.append((t, a))
         else:
             raise ValueError("unknown verb %r in beat %d" % (verb, i))
     for d in b.get("do", []):
