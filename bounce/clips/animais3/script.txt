@@ -1,0 +1,19 @@
+[mysterious] O Rex atravessou a cidade e pulou a janela do Alfredo.
+
+[sad] Lá dentro, o Alfredo estava chorando. Ninguém na escola queria ser amigo dele.
+
+[warm] O Rex deitou no colo dele e lambeu o rosto dele.
+
+[moved] E o Alfredo sorriu: "Pelo menos você gosta de mim."
+
+[thoughtful] O Beto ficou na janela, pensando.
+
+[determined] No dia seguinte, ele bateu na porta da mansão: "O Rex pode vir aqui quando quiser... e eu também."
+
+[happy] Os três passaram a tarde jogando bolinha.
+
+[excited] No ano seguinte, ao meio-dia, o Rex finalmente terminou a frase:
+
+[laughing] "Beto, cuidado! O Alfredo vai me roubar... o lugar no sofá!"
+
+[amused] E roubou mesmo.

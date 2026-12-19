@@ -1,0 +1,17 @@
+[tense] De manhã, a casinha do Rex estava vazia.
+
+[determined] Beto seguiu as pegadas pela rua... e elas terminavam na mansão do Alfredo.
+
+[angry] Ele pulou o muro, pronto pra brigar.
+
+[surprised] Mas lá dentro, o Rex estava deitado no sofá, comendo um bife.
+
+[nervous] O Alfredo ficou vermelho: "Eu não roubei! Ele que vem aqui toda noite!"
+
+[sarcastic] O Beto não acreditou.
+
+[serious] Levou o Rex pra casa e trancou o portão com três cadeados.
+
+[suspenseful] Mas à meia-noite, o Rex fugiu de novo.
+
+[whispering] E dessa vez, o Beto foi atrás pra ver aonde ele ia.
