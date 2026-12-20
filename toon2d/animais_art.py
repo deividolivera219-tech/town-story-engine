@@ -174,3 +174,62 @@ def osso(c, x, y):
         for ey in (-12, 12):
             circle(c, ex, ey, 16, 0xFFFDF2, w=5)
     c.restore()
+
+
+def vaso(c, x, y, s=1.0, broken=0.0):
+    """A blue flower vase on the floor at (x, y); broken 1 = shards on the floor."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    if broken < 0.5:
+        for k, col in enumerate((0xFF6B6B, 0xFCC419, 0xF783AC)):
+            fx = -50 + 50 * k
+            c.drawLine(0, -260, fx, -380, stroke(0x2B8A3E, 8))
+            circle(c, fx, -390, 28, col, w=5)
+        shape(c, poly_path([(-60, -270), (60, -270), (110, -150), (70, 0), (-70, 0), (-110, -150)], smooth=True),
+              0x339AF0, w=7, k=0.15)
+        c.drawLine(-90, -150, 90, -150, stroke(0xFFFFFF, 10))
+    else:
+        for (px, py, r) in ((-120, -20, 20), (-40, -30, -25), (50, -15, 35), (130, -25, -10)):
+            c.save()
+            c.translate(px, py)
+            c.rotate(r)
+            shape(c, poly_path([(-40, 15), (0, -30), (45, 15)]), 0x339AF0, w=6)
+            c.restore()
+        circle(c, 200, -20, 24, 0xFF6B6B, w=5)
+        circle(c, -200, -15, 24, 0xFCC419, w=5)
+    c.restore()
+
+
+def peixe(c, x, y, s=1.0, ph=0.0, flip=1):
+    """A big orange goldfish, centre at (x, y); ph wiggles the tail."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s * (1 if flip >= 0 else -1), s)
+    wig = 18 * math.sin(ph * 10)
+    shape(c, poly_path([(-170, 0), (-290, -110 + wig), (-260, 0), (-290, 110 + wig)]), 0xFF922B, w=7)
+    shape(c, ellipse_path(0, 0, 200, 130), 0xFF922B, w=7, k=0.15)
+    shape(c, poly_path([(-40, -120), (40, -190), (80, -115)]), 0xFFA94D, w=6)
+    c.drawArc(skia.Rect.MakeLTRB(-40, -110, 60, 110), 100, 160, False, stroke(0xE8590C, 7))
+    shape(c, ellipse_path(110, -30, 34, 36), 0xFFFFFF, w=5, k=0)
+    c.drawCircle(118, -28, 16, fill(INK))
+    c.drawArc(skia.Rect.MakeLTRB(150, 10, 200, 50), 90, 120, False, stroke(INK, 6))
+    c.restore()
+
+
+def colher(c, x, y, s=1.0):
+    """A big spoon lying across (x, y) with a tiny cat sitting in it."""
+    if x < -2000:
+        return
+    from . import gato_art as GA
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    shape(c, rrect_path(40, -22, 300, 34, 16), 0xCED4DA, w=6)
+    shape(c, ellipse_path(-60, -20, 120, 60), 0xDEE2E6, w=7, k=0.1)
+    GA.gato(c, -60, -10, 0.28, flip=1, happy=1.0)
+    c.restore()
