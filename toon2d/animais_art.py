@@ -233,3 +233,52 @@ def colher(c, x, y, s=1.0):
     shape(c, ellipse_path(-60, -20, 120, 60), 0xDEE2E6, w=7, k=0.1)
     GA.gato(c, -60, -10, 0.28, flip=1, happy=1.0)
     c.restore()
+
+
+def botao(c, x, y, s=1.0, col=0xE03131, txt="", press=0.0, glow=0.0):
+    """A big arcade button on a pedestal, feet at (x, y); press 0..1 pushes it down; txt on the pedestal."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    if glow > 0.01:
+        c.drawCircle(0, -330, 200, fill(int(col), int(90 * glow)))
+    shape(c, rrect_path(-110, -260, 220, 260, 14), 0x495057, w=7, k=0.1)
+    shape(c, ellipse_path(0, -260, 150, 40), 0x868E96, w=7)
+    dy = 40 * press
+    shape(c, rrect_path(-110, -330 + dy, 220, 70 - dy, 30), int(col), w=7, k=0.2)
+    shape(c, ellipse_path(0, -330 + dy, 110, 34), int(col), w=7, k=0.25)
+    c.drawOval(skia.Rect.MakeLTRB(-60, -350 + dy, -10, -335 + dy), fill(0xFFFFFF, 150))
+    if txt:
+        text(c, txt, 0, -110, 46, 0xFFFFFF, name=FONT)
+    c.restore()
+
+
+def notas(c, x, y, s=1.0, n=0.0, ph=0.0):
+    """A pile of green money notes at (x, y) that grows with n (0..1), plus notes falling while ph runs."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    for k in range(int(30 * n)):
+        px = ((k * 137) % 520) - 260
+        py = -((k * 53) % (30 + 260 * n))
+        c.save()
+        c.translate(px * (0.4 + 0.6 * (1 - py / -300)), py)
+        c.rotate((k * 41) % 60 - 30)
+        shape(c, rrect_path(-60, -26, 120, 52, 6), 0x51CF66, w=4, k=0.1)
+        text(c, "$", 0, 12, 34, 0x2B8A3E, name=FONT)
+        c.restore()
+    if ph > 0:
+        for k in range(10):
+            fx = ((k * 211) % 900) - 450
+            fy = -1400 + ((ph * 700 + k * 173) % 1400)
+            c.save()
+            c.translate(fx, fy)
+            c.rotate((ph * 200 + k * 50) % 360)
+            shape(c, rrect_path(-60, -26, 120, 52, 6), 0x51CF66, w=4, k=0.1)
+            text(c, "$", 0, 12, 34, 0x2B8A3E, name=FONT)
+            c.restore()
+    c.restore()
