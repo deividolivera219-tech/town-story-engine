@@ -353,3 +353,26 @@ def testa(c, x, y, s=1.0, txt="", a=1.0):
     c.scale(s, s)
     text(c, txt, 0, size * 0.35, size, INK, name=FONT, outline=3, ink=0xFFFFFF)
     c.restore()
+
+
+def coracao(c, x, y, s=1.0, split=0.0):
+    """A big red heart centred at (x, y); split 0..1 cracks it and pulls the halves apart."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    for side in (-1, 1):
+        c.save()
+        c.translate(side * 60 * split, 30 * split)
+        c.rotate(side * 18 * split)
+        p = skia.Path()
+        p.moveTo(0, -60)
+        p.cubicTo(side * 20, -130, side * 160, -120, side * 150, -20)
+        p.cubicTo(side * 140, 50, side * 40, 100, 0, 150)
+        p.lineTo(side * 25 * (split > 0.01), 40)
+        p.lineTo(-side * 20 * (split > 0.01), -10)
+        p.close()
+        shape(c, p, 0xFA5252, w=7, k=0.2)
+        c.restore()
+    c.restore()
