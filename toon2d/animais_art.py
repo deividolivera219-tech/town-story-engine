@@ -282,3 +282,73 @@ def notas(c, x, y, s=1.0, n=0.0, ph=0.0):
             text(c, "$", 0, 12, 34, 0x2B8A3E, name=FONT)
             c.restore()
     c.restore()
+
+
+def porta_cor(c, x, y, s=1.0, col=0xFAB005, open=0.0, txt="", glow=0.0):
+    """A tall coloured door in a frame, feet at (x, y); open 0..1 swings it; glow 0..1 a halo; txt on a sign above."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    if glow > 0.01:
+        c.drawCircle(0, -420, 420, fill(int(col), int(80 * glow)))
+    shape(c, rrect_path(-230, -820, 460, 820, 6), 0x495057, w=8)
+    c.drawRect(skia.Rect.MakeLTRB(-200, -790, 200, 0), fill(0xFFF9DB if open > 0.01 else 0x212529))
+    wd = 400 * (1 - 0.8 * open)
+    shape(c, rrect_path(-200, -790, wd, 790, 4), int(col), w=7, k=0.15)
+    if open < 0.5:
+        for yy in (-720, -380):
+            c.drawRect(skia.Rect.MakeLTRB(-150, yy, 150, yy + 280), stroke(INK, 5))
+        circle(c, 150, -400, 22, 0xF1F3F5, w=5)
+    if txt:
+        shape(c, rrect_path(-200, -960, 400, 110, 16), 0xFFFFFF, w=6)
+        text(c, txt, 0, -885, 54, INK, name=FONT)
+    c.restore()
+
+
+def bone(c, x, y, s=1.0, rot=0.0):
+    """A red baseball cap, centre at (x, y); rot spins it (degrees)."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.rotate(rot)
+    c.scale(s, s)
+    shape(c, ellipse_path(70, 10, 110, 26), 0xC92A2A, w=6)
+    p = skia.Path()
+    p.moveTo(-110, 20)
+    p.cubicTo(-110, -110, 110, -110, 110, 20)
+    p.close()
+    shape(c, p, 0xE03131, w=6, k=0.2)
+    circle(c, 0, -78, 12, 0xC92A2A, w=4)
+    c.restore()
+
+
+def piscina(c, x, y, s=1.0, ph=0.0):
+    """A round blue pool seen from the front, rim at y, with a float ring bobbing on ph."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    shape(c, ellipse_path(0, 0, 520, 130), 0xDEE2E6, w=8)
+    shape(c, ellipse_path(0, 0, 470, 105), 0x4DABF7, w=5, k=0.1)
+    for k in range(3):
+        c.drawArc(skia.Rect.MakeLTRB(-300 + 220 * k, -30, -200 + 220 * k, 10), 200, 140, False, stroke(0xFFFFFF, 6))
+    by = 8 * math.sin(ph * 4)
+    shape(c, ellipse_path(180, -10 + by, 80, 32), 0xFF6B6B, w=6)
+    shape(c, ellipse_path(180, -14 + by, 38, 14), 0x4DABF7, w=4)
+    c.restore()
+
+
+def testa(c, x, y, s=1.0, txt="", a=1.0):
+    """Words written on a forehead in black marker, centred at (x, y), shrunk to fit 240 px."""
+    if x < -2000 or not txt or a <= 0.01:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    size = min(44, 240 / max(1, len(txt)) * 1.9)
+    text(c, txt, 0, size * 0.35, size, INK, name=FONT, outline=0)
+    c.restore()
