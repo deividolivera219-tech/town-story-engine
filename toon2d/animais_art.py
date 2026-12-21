@@ -343,12 +343,13 @@ def piscina(c, x, y, s=1.0, ph=0.0):
 
 
 def testa(c, x, y, s=1.0, txt="", a=1.0):
-    """Words written on a forehead in black marker, centred at (x, y), shrunk to fit 240 px."""
+    """Words written on a forehead in black marker, centred at (x, y), shrunk to fit 170 px."""
     if x < -2000 or not txt or a <= 0.01:
         return
+    from .gfx import font
+    size = min(34.0, 34.0 * 170 / max(1.0, font(34, FONT).measureText(txt)))
     c.save()
     c.translate(x, y)
     c.scale(s, s)
-    size = min(44, 240 / max(1, len(txt)) * 1.9)
-    text(c, txt, 0, size * 0.35, size, INK, name=FONT, outline=0)
+    text(c, txt, 0, size * 0.35, size, INK, name=FONT, outline=3, ink=0xFFFFFF)
     c.restore()
