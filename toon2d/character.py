@@ -159,6 +159,8 @@ def draw(c, look, p, t=0.0):
         a2 = a + math.radians(p[e_key])
         hx, hy = ex + side * math.sin(a2) * LARM, ey + math.cos(a2) * LARM
         capsule(c, sx, sy, ex, ey, arm_w, look.sleeve, k=0.10)
+        if "arm" in look.fx:                # e.g. a tattoo on the upper arm
+            look.fx["arm"](c, side, sx, sy, ex, ey, arm_w)
         if b > 0.25:                        # biceps bulge
             bx, by = (sx + ex) / 2 - side * math.cos(a) * arm_w * 0.25, (sy + ey) / 2 + math.sin(a) * arm_w * 0.1
             circle(c, bx, by, arm_w * (0.42 + 0.16 * min(b, 2)), look.sleeve, w=LW)
