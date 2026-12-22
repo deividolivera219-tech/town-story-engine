@@ -63,3 +63,57 @@ def muro(c, x, y, s=1.0, open=0.0, h=860.0):
         shape(c, rrect_path(sx - 170, -h - 120, 340, 90, 18), 0xFFFFFF, w=6)
         text(c, txt, sx, -h - 58, 44 if len(txt) < 8 else 38, col, name=FONT)
     c.restore()
+
+
+def barra(c, x, y, s=1.0, v=100.0, a=1.0):
+    """A life bar over a head: v 0..100 (green, yellow, red) with the percentage."""
+    if x < -2000 or a <= 0.01:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    col = 0x40C057 if v > 55 else 0xFAB005 if v > 20 else 0xFA5252
+    shape(c, rrect_path(-130, -26, 260, 52, 18), 0x343A40, w=6)
+    if v > 0.5:
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(-122, -18, -122 + 244 * min(v, 100) / 100, 18), 12, 12),
+                    fill(col))
+    text(c, "%d%%" % round(v), 0, 13, 36, 0xFFFFFF, name=FONT, outline=3, ink=INK)
+    c.restore()
+
+
+def ursinho(c, x, y):
+    """A teddy bear held in the hand."""
+    c.save()
+    c.translate(x, y - 40)
+    for ex in (-38, 38):
+        shape(c, rrect_path(ex - 20, -110, 40, 40, 20), 0xB07A4A, w=5)
+    shape(c, rrect_path(-55, -20, 110, 110, 50), 0xB07A4A, w=5)
+    shape(c, rrect_path(-50, -100, 100, 90, 45), 0xB07A4A, w=5)
+    shape(c, rrect_path(-20, -55, 40, 28, 14), 0xE9C9A8, w=4)
+    for ex in (-20, 20):
+        c.drawCircle(ex, -70, 6, fill(INK))
+    c.restore()
+
+
+def _flame(c, x, y, w, h, col):
+    p = skia.Path()
+    p.moveTo(x, y - h)
+    p.cubicTo(x + w * 0.2, y - h * 0.6, x + w * 0.6, y - h * 0.45, x + w * 0.5, y - h * 0.15)
+    p.cubicTo(x + w * 0.45, y + h * 0.05, x - w * 0.45, y + h * 0.05, x - w * 0.5, y - h * 0.15)
+    p.cubicTo(x - w * 0.6, y - h * 0.45, x - w * 0.2, y - h * 0.6, x, y - h)
+    shape(c, p, col, w=5)
+
+
+def chama(c, x, y, s=1.0, ph=0.0):
+    """A cartoon flame (red, orange, yellow) standing on (x, y); ph flickers it."""
+    if x < -2000 or s <= 0.01:
+        return
+    import math
+    k = 1.0 + 0.12 * math.sin(ph * 6.283)
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    _flame(c, 0, 0, 110, 190 * k, 0xFA5252)
+    _flame(c, 0, -5, 75, 130 * (2.0 - k), 0xFD7E14)
+    _flame(c, 0, -8, 40, 70 * k, 0xFFD43B)
+    c.restore()
