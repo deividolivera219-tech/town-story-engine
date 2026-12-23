@@ -61,6 +61,7 @@ def looks(L):
 def moto(c, x, y, s=1.0, flip=1, col=0xE03131, ph=0.0):
     """Side-view motorbike, front to +x (flip -1 mirrors); ph spins the wheels. A rider (same s) stands at
     x - 110*s with y = G - 105*s: hips on the seat, the bike body hides the legs."""
+    col = int(col)  # keyframing turns it into a float
     if x < -2000:
         return
     c.save()
