@@ -471,11 +471,23 @@ def build():
     for r in RULES:
         ui(r)
 
-    # ===================================================================== captions: one word at a time
+    # ===================================================================== captions: 2-3 words, the spoken one lit
+    f.fx2 = True
     words = [(x[0].replace('"', '').strip('—'), x[1]) for ln in LN for x in ln["words"] if x[0].strip('"—')]
-    for j, (wd, t0) in enumerate(words):
-        t1 = min(words[j + 1][1] if j + 1 < len(words) else t0 + 0.8, t0 + 0.9, BLACK)
-        f.captions.append([t0, t1, "", "words", [(wd, t0)]])
+    groups, cur = [], []
+    for wd, t0 in words:
+        if cur and (len(cur) == 3 or t0 - cur[-1][1] > 0.7):
+            groups.append(cur)
+            cur = []
+        cur.append((wd, t0))
+        if wd[-1] in ".,!?:…":
+            groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
+    for j, g in enumerate(groups):
+        t1 = min(groups[j + 1][0][1] if j + 1 < len(groups) else g[-1][1] + 0.8, g[-1][1] + 0.9, BLACK)
+        f.captions.append([g[0][1], t1, "", "words", g])
     f.cuts = cuts
     return f
 

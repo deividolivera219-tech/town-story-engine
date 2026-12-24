@@ -306,11 +306,25 @@ def draw_frame(film, t, c):
         _pics[shot["scene"]] = scenes.picture(shot["scene"])
     cx, cy, z = film.camera(t, shot)
     c.clear(skia.Color(0, 0, 0))
+    fx2 = getattr(film, "fx2", False)          # newer look: depth of field in close-ups + blurred whip cuts
+    ch.BIG = fx2
+    whip = 0.0
+    if fx2 and t - shot["t0"] < 0.16 and shot["t0"] > 0.01:
+        whip = 1 - (t - shot["t0"]) / 0.16
+        lp = skia.Paint(ImageFilter=skia.ImageFilters.Blur(60 * whip, 6 * whip))
+        c.saveLayer(None, lp)
+        z *= 1 + 0.08 * whip
     c.save()
     c.translate(W / 2, H / 2)
     c.scale(z, z)
     c.translate(-cx, -cy)
-    c.drawPicture(_pics[shot["scene"]])
+    dof = min(9.0, max(0.0, (z - 1.2) * 16)) if fx2 else 0.0
+    if dof > 0.3:
+        c.saveLayer(None, skia.Paint(ImageFilter=skia.ImageFilters.Blur(dof, dof)))
+        c.drawPicture(_pics[shot["scene"]])
+        c.restore()
+    else:
+        c.drawPicture(_pics[shot["scene"]])
     live = [(t0, d, k, kw) for (t0, d, k, kw) in film.fx if t0 <= t < t0 + d]
     for (t0, d, k, kw) in live:
         if FX_LAYER.get(k) == "back":
@@ -335,8 +349,12 @@ def draw_frame(film, t, c):
     for (t0, d, k, kw) in live:
         if FX_LAYER.get(k) == "screen":
             FX[k](c, (t - t0) / d, W / 2, H / 2)
+    if whip:
+        c.restore()
     grain, vig = _overlays()
     c.drawRect(skia.Rect.MakeWH(W, H), vig)
+    if fx2:
+        c.drawRect(skia.Rect.MakeWH(W, H), vig)
     gp = skia.Paint(BlendMode=skia.BlendMode.kOverlay)
     c.save()
     c.scale(2, 2)

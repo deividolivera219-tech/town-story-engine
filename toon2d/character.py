@@ -72,7 +72,8 @@ def draw(c, look, p, t=0.0):
     tw_top, tw_bot, arm_w, th, leg_w = _dims(look, b)
     c.save()
     c.translate(p["x"] + (math.sin(t * 60) * 6 * p["shake"]), p["y"] - p["jump"])
-    c.scale(p["s"] * p["flip"] * look.height ** 0.3, p["s"] * p["squash"] * look.height)
+    br = 1 + 0.018 * math.sin(t * 4.2 + p["x"] * 0.01) if BIG else 1    # newer look: idle breathing
+    c.scale(p["s"] * p["flip"] * look.height ** 0.3 / br ** 0.5, p["s"] * p["squash"] * look.height * br)
     c.rotate(p["lean"])
     inv = p.get("inv", 0.0)                          # invisible: a faint ghost; what he holds stays solid
     if inv > 0.01:
@@ -255,6 +256,9 @@ def _head(c, look, p, x, y, t):
         c.drawCircle(fx + L + nw * 0.15, y + 14 - L * 0.03, nw * 0.18, fill(0xFFFFFF, 150))
 
 
+BIG = False
+
+
 def _eye(c, x, y, p, look, kind, side):
     lx, ly = p["lookx"] * 9, p["looky"] * 8
     if kind == "closed_happy":                       # ^ ^
@@ -277,6 +281,8 @@ def _eye(c, x, y, p, look, kind, side):
     rx, ry = 25, 30
     if kind == "wide":
         rx, ry = 29, 35
+    if BIG:                                          # newer look: big glossy eyes
+        rx, ry = rx * 1.3, ry * 1.25
     shape(c, ellipse_path(x, y, rx, ry), 0xFFFFFF, w=5.5, k=0.03)
     if kind == "heart":
         _heart(c, x + lx * 0.3, y + 2, 22, 0xE8384F)
@@ -285,9 +291,17 @@ def _eye(c, x, y, p, look, kind, side):
     if kind == "wide":
         pr = 12
     px, py = x + lx, y + ly + 3
-    circle(c, px, py, pr, look.eyes, w=0, k=0.15)
-    c.drawCircle(px, py, pr * 0.5, fill(0x1A1010))
-    c.drawCircle(px - pr * 0.35, py - pr * 0.4, pr * 0.32, fill(0xFFFFFF))
+    if BIG and kind != "tiny":
+        pr *= 1.55
+        circle(c, px, py, pr, 0x3B7DD8 if look.eyes == 0x6B3E1E else look.eyes, w=2.5, k=0.3)
+        c.drawCircle(px, py + pr * 0.25, pr * 0.62, fill(0x6FB2F2 if look.eyes == 0x6B3E1E else 0xFFFFFF, 90))
+        c.drawCircle(px, py, pr * 0.45, fill(0x0E0A14))
+        c.drawCircle(px - pr * 0.38, py - pr * 0.4, pr * 0.3, fill(0xFFFFFF))
+        c.drawCircle(px + pr * 0.35, py + pr * 0.35, pr * 0.13, fill(0xFFFFFF))
+    else:
+        circle(c, px, py, pr, look.eyes, w=0, k=0.15)
+        c.drawCircle(px, py, pr * 0.5, fill(0x1A1010))
+        c.drawCircle(px - pr * 0.35, py - pr * 0.4, pr * 0.32, fill(0xFFFFFF))
     lid = p["blink"]
     if kind == "sleepy":
         lid = max(lid, 0.5)
