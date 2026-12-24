@@ -18,7 +18,12 @@ from .gfx import (INK, fill, stroke, col, shape, ellipse_path, poly_path, rrect_
                   back_out, lerp)
 
 W, H = 1080, 1920
-EASES = {"ease": ease, "out": ease_out, "back": back_out, "lin": lambda u: max(0.0, min(1.0, u))}
+def _spring(u):
+    u = max(0.0, min(1.0, u))
+    return 1 - math.exp(-6 * u) * math.cos(u * 9.5) if u < 1 else 1.0
+
+
+EASES = {"spring": _spring, "ease": ease, "out": ease_out, "back": back_out, "lin": lambda u: max(0.0, min(1.0, u))}
 
 
 # =========================================================================== keyframed things
@@ -34,11 +39,13 @@ class Keyed:
         self.keys.sort(key=lambda k: k[0])
         return self
 
-    def value(self, t):
+    def value(self, t, bouncy=False):
         cur = dict(self.base)
         for (t0, dur, e, vals) in self.keys:
             if t0 > t:
                 break
+            if bouncy and e == "ease" and 0 < dur < 1.0:      # newer look: poses overshoot and settle
+                e = "spring"
             u = 1.0 if dur <= 0 else EASES[e]((t - t0) / dur)
             for k, v in vals.items():
                 a = cur.get(k, v)
@@ -68,7 +75,7 @@ class Actor(Keyed):
         return self
 
     def pose(self, t):
-        p = self.value(t)
+        p = self.value(t, bouncy=ch.BIG)
         for (t0, t1, kind) in self.moves:
             if t0 <= t < t1:
                 f = 3.2 if kind == "walk" else 5.0
@@ -85,6 +92,18 @@ class Actor(Keyed):
         for (t0, t1) in self.talks:
             if t0 <= t < t1:
                 p["talk"] = abs(math.sin((t - t0) * 17))
+        if ch.BIG:                                   # newer look: never stand still
+            o = self.blink_off
+            p["armL"] += 4 * math.sin(t * 2.3 + o)
+            p["armR"] += 4 * math.sin(t * 2.1 + o + 1)
+            p["elbL"] += 6 * math.sin(t * 2.6 + o)
+            p["elbR"] += 6 * math.sin(t * 2.4 + o + 2)
+            p["tilt"] += 3 * math.sin(t * 1.7 + o)
+            p["lean"] += 1.5 * math.sin(t * 1.3 + o)
+            if p["talk"] > 0:
+                p["nod"] += 14 * math.sin(t * 9 + o)
+                p["tilt"] += 3 * math.sin(t * 5.3 + o)
+                p["elbR"] += 18 * abs(math.sin(t * 3.7 + o))
         # idle life: breathing + blinking
         p["squash"] = p["squash"] * (1 + 0.012 * math.sin(t * 3.1 + self.blink_off))
         bt = (t + self.blink_off) % 3.1
@@ -391,6 +410,7 @@ def _work(args):
 def render(film, out, jobs=None, only=None):
     global _FILM
     _FILM = film
+    ch.BIG = getattr(film, "fx2", False)
     os.makedirs(out, exist_ok=True)
     n = int(round(film.duration * film.fps))
     frames = only or list(range(1, n + 1))

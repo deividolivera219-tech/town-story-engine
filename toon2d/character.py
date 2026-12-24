@@ -159,6 +159,16 @@ def draw(c, look, p, t=0.0):
         ex, ey = sx + side * math.sin(a) * UARM, sy + math.cos(a) * UARM
         a2 = a + math.radians(p[e_key])
         hx, hy = ex + side * math.sin(a2) * LARM, ey + math.cos(a2) * LARM
+        if BIG and b <= 0.25:                # newer look: one bendy rubber arm through the elbow
+            ax, ay = 2 * ex - (sx + hx) / 2, 2 * ey - (sy + hy) / 2
+            arm = skia.Path()
+            arm.moveTo(sx, sy)
+            arm.quadTo(ax, ay, hx, hy)
+            for w_, cl in ((arm_w + 2 * LW, INK), (arm_w, look.sleeve)):
+                c.drawPath(arm, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=w_,
+                                           StrokeCap=skia.Paint.kRound_Cap, Color=col(cl)))
+            circle(c, hx, hy, 22 - 6 * max(-b, 0), look.skin, w=LW)
+            continue
         capsule(c, sx, sy, ex, ey, arm_w, look.sleeve, k=0.10)
         if "arm" in look.fx:                # e.g. a tattoo on the upper arm
             look.fx["arm"](c, side, sx, sy, ex, ey, arm_w)
