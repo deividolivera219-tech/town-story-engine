@@ -44,6 +44,10 @@ STYLES = {
 WORD_FONTS = [(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), (700, 100))] + TITLE_FONTS
 STYLES["word"] = dict(fonts=WORD_FONTS, cap=34.0 / 540, base=0.61, pitch=56 / 960, stroke=5.0 / 540, track=0.0,
                       wrap=0.9, color=(255, 255, 255), pop=True)
+# on-screen text cards (overlays.json): the world's rule (yellow, top), a name card, a sound word (red, pops)
+STYLES["rule"] = dict(STYLES["title"], color=(253, 224, 71), cap=24.0 / 540, wrap=0.86)
+STYLES["name"] = dict(STYLES["voice"], cap=44.0 / 540, base=200 / 960, color=(255, 255, 255))
+STYLES["pow"] = dict(STYLES["scream"], cap=40.0 / 540, base=420 / 960, wrap=0.9)
 _font_cache = {}
 
 
@@ -143,7 +147,7 @@ def _render(img, items, color, shadow=True):
 def _draw_caps(img, live, t, fps):
     """live: [(t0, t1, text, style)] -> draws title(s) first, then subs under the last title line."""
     last_title_base = None
-    order = {"title": 0, "big": 1, "voice": 2, "scream": 2, "sub": 3}
+    order = {"title": 0, "rule": 0, "name": 1, "big": 1, "voice": 2, "scream": 2, "pow": 2, "sub": 3}
     for t0, t1, text, style in sorted(live, key=lambda c: order.get(c[3], 9)):
         style = style if style in STYLES else "title"
         st = STYLES[style]

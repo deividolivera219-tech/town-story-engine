@@ -183,6 +183,165 @@ for aname, rig in rigs.items():
         BELLY[aname] = shell
         rig["collection"].objects.link(shell) if shell.name not in rig["collection"].objects else None
 
+# body kit (fortes video): baked "buff" (-1 skinny .. 0 .. 1+ muscly giant), "pants" (1 = shorts at the ankles,
+# boxers on show), "abs" (six-pack), "balloons" (n balloons stuffed under the shirt). Set per frame in _apply_frame.
+BODY = {}
+BODY_KEYS = ("buff", "pants", "abs", "balloons")
+
+
+def _hex(c):
+    return "#%02x%02x%02x" % tuple(int(max(0, min(1, v)) * 255) for v in c[:3])
+
+
+def _body_kit(aname, rig):
+    parts, joints = rig["parts"], rig["joints"]
+    tor = parts["Torso"]
+    kit = dict(orig={}, shell=None, bis=[], boxers=None, piles=[], abs=[], balloons=[], skin=None, legmat={})
+    joints_set = set(joints.values())
+    kit["tacc"] = [(ob, ob.scale.copy(), ob.location.copy()) for ob in tor.children        # 3D clothes on the torso
+                   if ob.type == "MESH" and ob not in joints_set]
+    for pn in ("Left Arm", "Right Arm", "Left Leg", "Right Leg"):
+        if pn in parts:
+            kit["orig"][pn] = (joints[pn].location.copy(), parts[pn].location.copy(), parts[pn].scale.copy())
+    shell = bpy.data.objects.new(tor.name + "_buff", tor.data)          # same mesh + shirt, scaled per frame
+    scene.collection.objects.link(shell)
+    shell.parent = joints["Torso"]
+    shell.location = tor.location
+    shell.rotation_euler = tor.rotation_euler
+    shell.hide_render = True
+    kit["shell"] = shell
+    for pn in ("Left Arm", "Right Arm"):                                # biceps: a short fat copy of the upper arm
+        if pn in parts:
+            b = bpy.data.objects.new(parts[pn].name + "_bicep", parts[pn].data)
+            scene.collection.objects.link(b)
+            b.parent = joints[pn]
+            b.hide_render = True
+            kit["bis"].append((pn, b))
+    skin = rig["data"]["parts"].get("Head", {}).get("color", [0.96, 0.8, 0.69])
+    kit["skin"] = bsets.mat(aname + "_legskin", _hex(skin), 0.6)
+    dark = bsets.mat(aname + "_abs", _hex([v * 0.8 for v in skin]), 0.55)
+
+    def box(name, size, color_mat, parent, loc):
+        me = bpy.data.meshes.new(name)
+        sx, sy, sz = size[0] / 2, size[1] / 2, size[2] / 2
+        v = [(-sx, -sy, -sz), (sx, -sy, -sz), (sx, sy, -sz), (-sx, sy, -sz),
+             (-sx, -sy, sz), (sx, -sy, sz), (sx, sy, sz), (-sx, sy, sz)]
+        f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        me.from_pydata(v, [], f)
+        me.materials.append(color_mat)
+        ob = bpy.data.objects.new(name, me)
+        scene.collection.objects.link(ob)
+        ob.parent = parent
+        ob.location = loc
+        bev = ob.modifiers.new("bevel", "BEVEL")
+        bev.width = min(size) * 0.25
+        bev.segments = 2
+        ob.hide_render = True
+        return ob
+    # boxers (white with a red waistband) around the hips; denim piles at the ankles
+    kit["boxers"] = [box(aname + "_boxers", (1.0, 1.0, 1.0), bsets.mat("boxers_white", "#f4f4f5", 0.6), tor, (0, 0, -1.3)),
+                     box(aname + "_band", (1.0, 1.0, 1.0), bsets.mat("boxers_band", "#dc2626", 0.5), tor, (0, 0, -1.02))]
+    denim = bsets.mat("pants_pile", "#34548a", 0.8)
+    for pn in ("Left Leg", "Right Leg"):
+        if pn in parts:
+            kit["piles"].append((pn, box(aname + "_pile", (1.0, 1.0, 1.0), denim, parts[pn], (0, 0, -0.75))))
+    for r in range(3):                                                   # six-pack on the front of the torso
+        for c in (-1, 1):
+            kit["abs"].append(box(aname + "_ab", (0.42, 0.08, 0.36), dark, shell, (c * 0.24, 0.52, -0.55 + 0.42 * r)))
+    pal = ("#ef4444", "#3b82f6", "#facc15", "#22c55e", "#ec4899", "#f97316", "#a855f7", "#06b6d4")
+    spots = [(0.0, 0.75, -0.2, 0.62), (-0.62, 0.55, 0.35, 0.5), (0.62, 0.6, 0.3, 0.52), (-0.2, 0.7, 0.75, 0.45),
+             (0.35, 0.72, -0.75, 0.48), (-0.55, 0.62, -0.6, 0.46), (0.75, 0.15, -0.1, 0.45), (-0.78, 0.1, 0.0, 0.45)]
+    for k, (x, y, z, r) in enumerate(spots):
+        bm_ = bpy.data.meshes.new(aname + "_balloon")
+        import bmesh
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=12, radius=r)
+        bm.to_mesh(bm_)
+        bm.free()
+        for p in bm_.polygons:
+            p.use_smooth = True
+        bm_.materials.append(bsets.mat("balloon_%d" % k, pal[k % len(pal)], 0.25))
+        ob = bpy.data.objects.new(aname + "_balloon", bm_)
+        scene.collection.objects.link(ob)
+        ob.parent = tor
+        ob.location = (x, y, z)
+        ob.scale = (1.0, 0.8, 1.1)
+        ob.hide_render = True
+        kit["balloons"].append(ob)
+    for pn in ("Left Leg", "Right Leg"):
+        if pn in parts and parts[pn].material_slots:
+            kit["legmat"][pn] = parts[pn].material_slots[0].material
+    BODY[aname] = kit
+
+
+def _body_update(aname, st, vis):
+    kit, rig = BODY[aname], rigs[aname]
+    parts, joints = rig["parts"], rig["joints"]
+    b = st.get("buff", 0.0)
+    if b >= 0:
+        wx, wy, ta, tl, s = 1 + 0.5 * b, 1 + 0.5 * b, 1 + 0.45 * b, 1 + 0.35 * b, 1 + 0.22 * b
+    else:
+        k = min(1.0, -b)
+        wx, wy, ta, tl, s = 1 - 0.6 * k, 1 - 0.55 * k, 1 - 0.68 * k, 1 - 0.66 * k, 1 + 0.05 * k
+    changed = abs(b) > 0.01
+    rig["root"].scale = (s, s, s)
+    tor = parts["Torso"]
+    tor.hide_render = (not vis) or changed
+    kit["shell"].hide_render = (not vis) or not changed
+    kit["shell"].scale = (wx, wy, 1.0)
+    for ob, s0, l0 in kit["tacc"]:
+        ob.scale = (s0.x * wx, s0.y * wy, s0.z)
+        ob.location = (l0.x * wx, l0.y * wy, l0.z)
+    for pn, (jl, pl, ps) in kit["orig"].items():
+        sg = 1 if jl.x >= 0 else -1
+        if "Arm" in pn:
+            joints[pn].location = (sg * (wx + (0.22 * min(1.0, -b) if b < 0 else 0.0)), jl.y, jl.z)
+            la = 1 + 0.12 * max(0.0, b)                                 # a bit longer when buff
+            parts[pn].location = (sg * ta / 2, pl.y, pl.z * la)
+            parts[pn].scale = (ta, ta, la)
+        else:
+            lx = sg * (tl / 2 if b > 0 else 0.5 * wx)
+            joints[pn].location = (lx, jl.y, jl.z)
+            parts[pn].location = (0.0, pl.y, pl.z)
+            parts[pn].scale = (tl, tl, 1.0)
+    for pn, bi in kit["bis"]:
+        show = vis and b > 0.15
+        bi.hide_render = not show
+        if show:
+            g = min(1.0, b)
+            sg = 1 if kit["orig"][pn][0].x >= 0 else -1
+            bi.location = (sg * ta / 2, 0.22 * g, kit["orig"][pn][1].z + 0.2)
+            bi.scale = (ta * (1 + 0.12 * g), ta * (1 + 0.5 * g), 0.5)
+    pants = vis and st.get("pants", 0.0) > 0.5
+    lw = max(abs(joints["Left Leg"].location.x), abs(joints["Right Leg"].location.x)) * 2 + tl if "Left Leg" in joints else 2
+    bx, band = kit["boxers"]
+    for ob, h, z in ((bx, 0.62, -1.3), (band, 0.18, -1.02)):
+        ob.hide_render = not pants
+        ob.scale = (max(lw, 2 * wx) + 0.12, wy + 0.12, h)
+        ob.location = (0, 0, z)
+    for pn, ob in kit["piles"]:
+        ob.hide_render = not pants
+        ob.scale = ((tl + 0.35) / tl, (tl + 0.35) / tl, 0.42)
+    for pn, m in kit["legmat"].items():
+        slot = parts[pn].material_slots[0]
+        if pants:
+            slot.link = "OBJECT"
+            slot.material = kit["skin"]
+        else:
+            slot.link = "DATA"
+    ab = vis and st.get("abs", 0.0) > 0.5
+    for ob in kit["abs"]:
+        ob.hide_render = not ab
+    nb = int(round(st.get("balloons", 0.0))) if vis else 0
+    for k, ob in enumerate(kit["balloons"]):
+        ob.hide_render = k >= nb
+
+
+for aname, rig in rigs.items():
+    if any(any(k in fr["actors"].get(aname, {}) for k in BODY_KEYS)
+           for fr in frames[:: max(1, len(frames) // 40)] + frames[-1:]):
+        _body_kit(aname, rig)
+
 # cooties bug kit (baked "bug" 0..3): green spots climb the body (0-1), antennae pop out (2), wings flap (3)
 BUGS = {}
 
@@ -590,6 +749,8 @@ def _apply_frame(scn, *_):
                 root.scale = (rad, rad, 1.0)
         if name in BUGS:
             _bug_update(name, st, vis, t_now)
+        if name in BODY:
+            _body_update(name, st, vis)
         if name in BELLY:
             g = st.get("girth", 0.0)
             BELLY[name].hide_render = (not vis) or g < 0.03
@@ -639,5 +800,12 @@ os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
-bpy.ops.render.render(animation=True)
+PICK = opt("--pick", None)            # "1,40,80": render only these frames (spot checks)
+if PICK:
+    for f in [int(v) for v in PICK.split(",")]:
+        scene.frame_set(min(max(1, f), len(frames)))
+        scene.render.filepath = os.path.join(outdir, "%04d" % scene.frame_current)
+        bpy.ops.render.render(write_still=True)
+else:
+    bpy.ops.render.render(animation=True)
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)
