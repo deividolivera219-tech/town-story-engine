@@ -108,6 +108,7 @@ def stone(look):
     if s.dress is not None:
         s.dress = 0xA39E96
     s.fx, s.extras = {}, set(look.extras) - {"blush"}
+    s.frozen = True                 # statues never move, even in the bouncy look
     return s
 
 

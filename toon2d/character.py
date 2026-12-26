@@ -72,7 +72,7 @@ def draw(c, look, p, t=0.0):
     tw_top, tw_bot, arm_w, th, leg_w = _dims(look, b)
     c.save()
     c.translate(p["x"] + (math.sin(t * 60) * 6 * p["shake"]), p["y"] - p["jump"])
-    br = 1 + 0.018 * math.sin(t * 4.2 + p["x"] * 0.01) if BIG else 1    # newer look: idle breathing
+    br = 1 + 0.018 * math.sin(t * 4.2 + p["x"] * 0.01) if BIG and not getattr(look, "frozen", False) else 1    # newer look: idle breathing
     c.scale(p["s"] * p["flip"] * look.height ** 0.3 / br ** 0.5, p["s"] * p["squash"] * look.height * br)
     c.rotate(p["lean"])
     inv = p.get("inv", 0.0)                          # invisible: a faint ghost; what he holds stays solid
@@ -363,8 +363,10 @@ def _face(c, look, p, x, y, R, t):
         _eye(c, x + s * 40, ey, p, look, eyes, s)
     # brows
     for s in (-1, 1):
-        bx, by = x + s * 40, ey - 46 - (6 if eyes == "wide" else 0)
-        a = math.radians(brow) * s
+        bx, by = x + s * 40, ey - 46 - (6 if eyes == "wide" else 0) + p.get("browy", 0) * (1.3 if BIG else 1)
+        if BIG:
+            by -= 8
+        a = math.radians(brow + p.get("browa", 0)) * s
         dx, dy = math.cos(a) * 18, math.sin(a) * 18
         c.drawLine(bx - dx, by + dy * -1 * -1 if False else by - dy, bx + dx, by + dy,
                    stroke(shade(look.hair, -0.35), 9))

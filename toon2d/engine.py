@@ -92,18 +92,39 @@ class Actor(Keyed):
         for (t0, t1) in self.talks:
             if t0 <= t < t1:
                 p["talk"] = abs(math.sin((t - t0) * 17))
-        if ch.BIG:                                   # newer look: never stand still
+        if ch.BIG and not getattr(self.look, "frozen", False):   # newer look: never stand still
             o = self.blink_off
-            p["armL"] += 4 * math.sin(t * 2.3 + o)
-            p["armR"] += 4 * math.sin(t * 2.1 + o + 1)
-            p["elbL"] += 6 * math.sin(t * 2.6 + o)
-            p["elbR"] += 6 * math.sin(t * 2.4 + o + 2)
-            p["tilt"] += 3 * math.sin(t * 1.7 + o)
-            p["lean"] += 1.5 * math.sin(t * 1.3 + o)
+            p["armL"] += 9 * math.sin(t * 2.3 + o)
+            p["armR"] += 9 * math.sin(t * 2.1 + o + 1)
+            p["elbL"] += 14 * math.sin(t * 2.6 + o)
+            p["elbR"] += 14 * math.sin(t * 2.4 + o + 2)
+            p["tilt"] += 4 * math.sin(t * 1.7 + o)
+            p["lean"] += 2.5 * math.sin(t * 1.3 + o)
+            sw = math.sin(t * 1.6 + o)               # weight shift from leg to leg
+            p["legL"] += 6 * sw
+            p["legR"] += 6 * sw
+            p["jump"] += 4 * abs(math.sin(t * 3.2 + o))
+            k = int((t + o) / 0.9)                   # eyes dart around now and then
+            r = random.Random(k * 7919 + int(o * 1000))
+            if r.random() < 0.6 and abs(p["lookx"]) < 0.2 and abs(p["looky"]) < 0.2:
+                p["lookx"] += r.uniform(-0.9, 0.9)
+                p["looky"] += r.uniform(-0.5, 0.4)
+            p["browy"] = -4 * max(0.0, math.sin(t * 0.9 + o * 3)) ** 8      # an occasional brow lift
             if p["talk"] > 0:
-                p["nod"] += 14 * math.sin(t * 9 + o)
-                p["tilt"] += 3 * math.sin(t * 5.3 + o)
-                p["elbR"] += 18 * abs(math.sin(t * 3.7 + o))
+                p["nod"] += 18 * math.sin(t * 9 + o)
+                p["tilt"] += 5 * math.sin(t * 5.3 + o)
+                g = abs(math.sin(t * 3.7 + o))       # talking hands
+                p["armR"] += 22 * g
+                p["elbR"] += 35 * g
+                p["armL"] += 14 * abs(math.sin(t * 3.1 + o + 1.5))
+                p["elbL"] += 25 * abs(math.sin(t * 3.1 + o + 1.5))
+                p["browy"] -= 9 * abs(math.sin(t * 4.4 + o))
+                p["browa"] = 6 * math.sin(t * 2.2 + o)
+            for (t0, dur, e, vals) in self.keys:     # a new expression pops the whole body
+                if "expr" in vals and t0 <= t < t0 + 0.3 and t0 > 0.05:
+                    u = (t - t0) / 0.3
+                    p["squash"] *= 1 + 0.10 * math.sin(u * math.pi * 2) * (1 - u)
+                    p["browy"] -= 10 * (1 - u)
         # idle life: breathing + blinking
         p["squash"] = p["squash"] * (1 + 0.012 * math.sin(t * 3.1 + self.blink_off))
         bt = (t + self.blink_off) % 3.1
