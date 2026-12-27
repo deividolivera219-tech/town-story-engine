@@ -371,3 +371,148 @@ def boina_voa(c, x, y, s=1.0, rot=0.0):
     shape(c, ellipse_path(0, 0, 98, 46), 0x8D6E63, w=6, k=0.2)
     shape(c, ellipse_path(60, 24, 70, 16), 0x6D4C41, w=5)
     c.restore()
+
+
+# ------------------------------------------------------------------ New Year (anonovo)
+FOGOS = (0xFF6B6B, 0xFFD43B, 0x4DABF7, 0x69DB7C, 0xF783AC, 0xFFFFFF)
+
+
+def casebre(c, x, y, s=1.0, fix=0.0, ph=0.0):
+    """A tiny house standing on (x, y), about 520 wide; fix 0 = shabby (cracks, patched leaking roof), 1 = fixed and painted."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    wall = 0x9C8F7A if fix < 0.5 else 0x74C0FC
+    shape(c, rrect_path(-250, -380, 500, 380, 4), wall, w=8, k=0.15)
+    shape(c, poly_path([(-300, -370), (0, -560), (300, -370)]), 0x6D4C41 if fix < 0.5 else 0xE03131, w=8)
+    shape(c, rrect_path(-70, -230, 140, 230, 6), 0x5C3D2E if fix < 0.5 else 0xFFFFFF, w=6)
+    shape(c, rrect_path(110, -280, 110, 100, 6), 0x343A40 if fix < 0.5 else 0xFFF3BF, w=6)
+    c.drawLine(165, -280, 165, -180, stroke(INK, 5))
+    if fix < 0.5:
+        c.drawPath(poly_path([(-200, -330), (-170, -280), (-190, -240), (-160, -200)], close=False), stroke(INK, 4))
+        c.drawPath(poly_path([(200, -120), (180, -80), (210, -40)], close=False), stroke(INK, 4))
+        shape(c, rrect_path(-120, -500, 90, 60, 4), 0x868E96, w=5)                    # patch on the roof
+        for k in range(3):                                                            # drips
+            yy = -380 + ((ph * 220 + k * 70) % 200)
+            c.drawCircle(-150 + k * 140, yy, 10, fill(0x4DABF7))
+    else:
+        for xx in (-200, 200):
+            circle(c, xx, -300, 14, 0xFFD43B, w=4)
+    c.restore()
+
+
+def fogos(c, x, y, s=1.0, ph=0.0, n=5.0, a=1.0):
+    """Fireworks bursting over a 1200-wide sky centred at (x, y); ph is time in seconds, n how many at once."""
+    if x < -2000 or a <= 0.01:
+        return
+    for k in range(int(n)):
+        per = 1.6 + 0.3 * (k % 3)
+        u = ((ph + k * 0.53) % per) / per                     # 0..1 through one burst
+        cx = x + (((k * 0.618) % 1.0) * 1200 - 600) * s
+        cy = y + (((k * 0.377) % 1.0) * 500 - 250) * s
+        col = FOGOS[k % len(FOGOS)]
+        if u < 0.25:                                          # rocket going up
+            ry = cy + (1 - u / 0.25) * 600 * s
+            c.drawLine(cx, ry, cx, ry + 60 * s, stroke(col, 8 * s, a=int(255 * a)))
+            continue
+        v = (u - 0.25) / 0.75
+        r = (60 + 220 * v) * s
+        al = int(255 * a * (1 - v))
+        for j in range(14):
+            ang = j * math.pi / 7
+            c.drawLine(cx + math.cos(ang) * r * 0.55, cy + math.sin(ang) * r * 0.55,
+                       cx + math.cos(ang) * r, cy + math.sin(ang) * r + 30 * v * s, stroke(col, 9 * s, a=al))
+        c.drawCircle(cx, cy, 30 * s * (1 - v), fill(0xFFFFFF, al))
+
+
+def geladeira(c, x, y, s=1.0, full=0.0):
+    """An open fridge standing on (x, y), 300 wide; full 0 = only a bottle of water, 1 = packed."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    shape(c, rrect_path(-150, -620, 300, 620, 20), 0xF1F3F5, w=8)
+    shape(c, rrect_path(-125, -595, 250, 570, 10), 0xE7F5FF, w=5)
+    for yy in (-440, -280, -130):
+        c.drawLine(-125, yy, 125, yy, stroke(0xADB5BD, 6))
+    shape(c, rrect_path(150, -620, 70, 620, 14), 0xDEE2E6, w=7)                       # open door
+    if full < 0.5:
+        shape(c, rrect_path(-20, -400, 40, 120, 10), 0xA5D8FF, w=5, a=220)
+    else:
+        peru(c, -40, -445, 0.45)
+        for k, col in enumerate((0xE03131, 0x69DB7C, 0xFFD43B, 0xFF922B)):
+            shape(c, rrect_path(-110 + k * 55, -400, 44, 115, 10), col, w=4)
+        for k in range(4):
+            circle(c, -90 + k * 60, -165, 28, (0xFD7E14, 0xE03131, 0x69DB7C, 0xFFD43B)[k], w=4)
+        shape(c, rrect_path(-110, -120, 220, 80, 10), 0x8B3A1E, w=5)
+    c.restore()
+
+
+def brigadeiros(c, x, y, s=1.0, n=12.0):
+    """A tray of brigadeiros (chocolate truffles) centred at (x, y)."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    shape(c, rrect_path(-150, -20, 300, 40, 10), 0xC0C0C0, w=6)
+    for k in range(int(n)):
+        xx, yy = -112 + (k % 6) * 45, -38 - (k // 6) * 30
+        circle(c, xx, yy, 21, 0x5C3317, w=4)
+        for d in (-8, 0, 8):
+            c.drawCircle(xx + d, yy - 8, 3, fill(0xFFD43B if k % 2 else 0xF783AC))
+    c.restore()
+
+
+def brigadeiros_mao(c, x, y):
+    brigadeiros(c, x, y + 20, 0.55)
+
+
+def estrelinha_mao(c, x, y, ph=0.0):
+    """A lit sparkler held in the hand."""
+    c.drawLine(x, y + 20, x + 20, y - 160, stroke(0x868E96, 6))
+    for j in range(10):
+        ang = j * math.pi / 5 + ph
+        c.drawLine(x + 20, y - 160, x + 20 + math.cos(ang) * 45, y - 160 + math.sin(ang) * 45, stroke(0xFFD43B, 5))
+    c.drawCircle(x + 20, y - 160, 14, fill(0xFFFFFF))
+
+
+def churrasqueira(c, x, y, s=1.0, ph=0.0):
+    """A barbecue grill with skewers and smoke, standing on (x, y)."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    for xx in (-110, 110):
+        c.drawLine(xx, 0, xx * 0.8, -200, stroke(INK, 10))
+    shape(c, rrect_path(-170, -260, 340, 80, 14), 0x343A40, w=7)
+    for k in range(4):
+        xx = -120 + k * 80
+        c.drawLine(xx - 30, -275, xx + 30, -275, stroke(0xADB5BD, 5))
+        for j in range(3):
+            circle(c, xx - 18 + j * 18, -275, 13, 0x8B3A1E, w=3)
+    for k in range(3):
+        yy = -320 - ((ph * 80 + k * 70) % 200)
+        c.drawCircle(-60 + k * 60, yy, 30, fill(0xDEE2E6, 120))
+    c.restore()
+
+
+def portao(c, x, y, s=1.0):
+    """A plain iron gate (bars, no sign) standing on (x, y), 600 wide and 560 tall at s=1."""
+    if x < -2000:
+        return
+    c.save()
+    c.translate(x, y)
+    c.scale(s, s)
+    for sx in (-320, 320):
+        shape(c, rrect_path(sx - 30, -600, 60, 600, 8), 0xADB5BD, w=6)
+    for yy in (-540, -60):
+        c.drawLine(-290, yy, 290, yy, stroke(0x343A40, 14))
+    for k in range(10):
+        bx = -260 + k * 58
+        c.drawLine(bx, -560, bx, -30, stroke(0x343A40, 10))
+    c.restore()
