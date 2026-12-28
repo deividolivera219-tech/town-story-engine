@@ -1,4 +1,4 @@
-"""Shared stage for the three date stories: barraco (Natal), minuto (Ano Novo), maes (Dia das Maes).
+"""Shared stage for the date stories (barraco, minuto, maes) and the town stories (ligacao, prato, onibus).
 
 Narration: ElevenLabs "Will - Deep, Smooth and Affectionate".
 python -m toon2d.datas_voice <clip>       word timings
@@ -25,6 +25,7 @@ from . import pombo_art as PB
 from . import troca_art as TA
 from . import natal_art as NA
 from . import datas_art as D
+from . import cidade_art as CA
 from .engine import Film, render
 from .vingadores import REST, push, rule, pow_, tag
 
@@ -41,7 +42,7 @@ LYING = dict(lean=-88, squash=0.85, armL=150, armR=150, elbL=10, elbR=10)
 
 
 def make_looks():
-    return D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS))))))
+    return CA.looks(D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS)))))))
 
 
 class Stage:

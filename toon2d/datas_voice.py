@@ -1,4 +1,4 @@
-"""Voice files for the date stories (barraco / minuto / maes): adds a breath between lines and writes word timings.
+"""Voice files for the date and town stories (see REVEAL): adds a breath between lines and writes word timings.
 
 audio/words.json is the word list of a speech-to-text run on audio/el_raw.mp3; each '[emotion]' entry opens a line.
 python -m toon2d.datas_voice <clip>   -> bounce/clips/<clip>/audio/vo.wav + timings.json
@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
 TAIL = 1.2                      # black after the last word
 SPOKEN = 114.3                  # narration length wanted, so the finished video lands on 2:00
-REVEAL = dict(barraco=(12, 13, 16), minuto=(12, 13, 16), maes=(12, 13, 16))     # lines that get a 3x longer breath
+REVEAL = dict(barraco=(12, 13, 16), minuto=(12, 13, 16), maes=(12, 13, 16),
+              ligacao=(6, 16, 17, 18), prato=(11, 16, 17), onibus=(10, 12, 15))     # lines that get a 3x longer breath
 
 
 def main(clip):
