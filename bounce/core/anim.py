@@ -676,6 +676,19 @@ class Scene:
                         else:
                             break
                     fr["actors"][a.name]["bug"] = round(g, 4)
+                for key, keys in (getattr(a, "body_keys", None) or {}).items():   # buff / pants / abs / balloons
+                    g = 0.0
+                    for (t0, val, dur) in sorted(keys):
+                        if t >= t0 + dur:
+                            g = val
+                        elif t > t0:
+                            u = (t - t0) / dur
+                            e = 1 - (1 - u) ** 3 + 0.18 * math.sin(math.pi * u)      # springy overshoot
+                            g = g + (val - g) * e
+                            break
+                        else:
+                            break
+                    fr["actors"][a.name][key] = round(g, 4)
             frames.append(fr)
         _hide_blocking_extras(self, frames)
         extra = {"look": self.look} if self.look else {}

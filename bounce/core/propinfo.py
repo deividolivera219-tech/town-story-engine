@@ -71,11 +71,18 @@ PROPS = {
     "map_pile":     dict(size=(3.0, 2.0, 0.4)),
     "pizza_box_open": dict(size=(2.4, 2.4, 2.6), hand=True),
     "finish_ribbon": dict(size=(8.4, 0.6, 4.8)),
+    # fortes (2026-12)
+    "oven":         dict(size=(3.2, 2.6, 4.2)),
+    "tree_big":     dict(size=(5.6, 5.0, 10.4)),
+    "grape":        dict(size=(0.55, 0.55, 0.7), hand=True),
+    "iv_stand":     dict(size=(1.2, 1.2, 6.0)),
+    "cake":         dict(size=(2.0, 2.0, 1.8)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
 # Furniture tops per set: name -> (x0, y0, x1, y1, z). A prop "on" one gets z = top and x/y clamped inside.
 SURFACES = {
+    "party": {"party_table": (-5.6, -9.9, 5.6, -7.1, 3.05)},
     "dining_room": {"dining_table": (-10.0, -8.4, 10.0, -3.6, 3.05)},
     "bedroom": {"desk": (8.7, -0.5, 11.6, 5.3, 3.15), "bed": (-11.4, -8.0, -5.4, 2.0, 2.5)},
     "cafeteria": {"caf_table_l": (-26.0, 3.8, -17.0, 6.2, 3.1), "caf_table_r": (17.0, 3.8, 26.0, 6.2, 3.1)},

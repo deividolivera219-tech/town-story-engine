@@ -24,7 +24,14 @@ GAP_SENTENCE = 0.32            # silence between sentences (a breath)
 MAX_INNER_PAUSE = 0.24         # longest pause allowed inside a sentence (commas)
 LEAD = 0.02
 
-norm = lambda w: re.sub(r"[^a-z0-9'\-$%]", "", w.lower().replace("’", "'"))
+import unicodedata
+LANG = os.environ.get("KOKORO_LANG", "en-us")   # e.g. pt-br (voices pf_dora, pm_alex)
+
+
+def norm(w):
+    w = unicodedata.normalize("NFKD", w.lower().replace("’", "'"))
+    return re.sub(r"[^a-z0-9'\-$%]", "", "".join(c for c in w if not unicodedata.combining(c)))
+
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "x x twenty thirty forty fifty sixty seventy eighty ninety".split()
 
@@ -193,7 +200,7 @@ def main():
     total_target = n_words / pace - GAP_SENTENCE * (len(sentences) - 1) - LEAD
 
     def say(text, speed):
-        samples, sr = tts.create(text, voice=voice, speed=float(speed), lang="en-us")
+        samples, sr = tts.create(text, voice=voice, speed=float(speed), lang=LANG)
         assert sr == SR
         return tidy(np.asarray(samples, dtype=np.float32), SR)
 

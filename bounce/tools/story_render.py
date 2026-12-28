@@ -115,6 +115,9 @@ for k, w in enumerate(words):
     text = w.strip('".,!?;:¿¡').lower()
     if text:
         caps.append([t0, t1, text, "word"])
+op = os.path.join(clip, "overlays.json")         # text cards: [[t0, t1, "TEXT", "rule" | "name" | "pow"], ...]
+if os.path.exists(op):
+    caps += [list(c) for c in json.load(open(op, encoding="utf8"))]
 data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 

@@ -125,7 +125,47 @@ def queen(k):
     _wings(k, 0.6, -0.2, 2.6, 3.2, 1.8, color="#e9d5ff", emit=0.4, tilt=25)
 
 
-def dog(k, coat="#c58a50"):
+def dog(k, coat="#c58a50", pose=""):
+    if pose == "lie":                       # flat on the floor, legs splayed, tongue out, eyes half shut ("soro")
+        k.box((1.5, 2.7, 0.9), (0, 0, 0.5), coat, bevel=0.3)
+        k.box((1.15, 1.1, 0.95), (0, 1.7, 0.55), coat, bevel=0.3)
+        k.box((0.7, 0.7, 0.45), (0, 2.4, 0.4), "#e8c79c", bevel=0.18)
+        k.sphere(0.16, (0, 2.78, 0.55), "#111111", rough=0.3)
+        k.box((0.3, 0.5, 0.1), (0.15, 2.75, 0.12), "#f472b6", bevel=0.05)                       # tongue on the floor
+        for sx in (-1, 1):
+            k.box((0.3, 0.1, 0.08), (sx * 0.3, 2.22, 0.88), "#111111", bevel=0.02)              # droopy eyes
+            k.box((0.3, 0.45, 0.7), (sx * 0.66, 1.5, 0.55), "#7c4a24", rot=(0, sx * -60, 0), bevel=0.1)
+            k.box((0.38, 1.1, 0.34), (sx * 0.95, 1.2, 0.17), coat, rot=(0, 0, sx * -25), bevel=0.1)
+            k.box((0.38, 1.1, 0.34), (sx * 0.95, -1.4, 0.17), coat, rot=(0, 0, sx * 25), bevel=0.1)
+        k.box((0.22, 1.0, 0.2), (0, -1.75, 0.2), coat, bevel=0.08)
+        k.box((1.2, 0.2, 0.25), (0, 1.15, 0.55), "#ef4444", bevel=0.06)
+        return
+    if pose in ("buff", "plank"):           # bodybuilder dog: huge chest and front legs, tiny head
+        z = 1.0 if pose == "buff" else 0.0
+        if pose == "buff":
+            k.box((2.4, 2.4, 2.0), (0, 0.5, 2.2), coat, bevel=0.4)                               # chest
+            k.box((1.6, 1.6, 1.4), (0, -1.0, 1.9), coat, bevel=0.35)
+        else:
+            k.box((2.3, 3.4, 1.3), (0, 0, 1.05), coat, bevel=0.35)                               # body flat out
+        hz = 3.3 if pose == "buff" else 1.6
+        hy = 1.8 if pose == "buff" else 2.15
+        k.box((0.9, 0.9, 0.85), (0, hy, hz), coat, bevel=0.25)
+        k.box((0.55, 0.5, 0.4), (0, hy + 0.6, hz - 0.15), "#e8c79c", bevel=0.14)
+        k.sphere(0.12, (0, hy + 0.88, hz - 0.05), "#111111", rough=0.3)
+        for sx in (-1, 1):
+            k.box((0.18, 0.08, 0.08), (sx * 0.22, hy + 0.47, hz + 0.18), "#111111", rot=(0, sx * 20, 0))   # angry brows
+            k.sphere(0.1, (sx * 0.22, hy + 0.46, hz + 0.02), "#111111", rough=0.2)
+            k.box((0.25, 0.35, 0.55), (sx * 0.5, hy - 0.1, hz + 0.1), "#7c4a24", bevel=0.08)
+            if pose == "buff":
+                k.box((0.85, 0.85, 1.6), (sx * 1.15, 1.0, 0.8), coat, bevel=0.25)               # big front legs
+                k.box((0.6, 0.6, 1.2), (sx * 0.7, -1.2, 0.6), coat, bevel=0.15)
+            else:
+                k.box((0.7, 0.7, 1.0), (sx * 1.15, 1.2, 0.5), coat, bevel=0.2)                  # arms down
+                k.box((0.45, 1.3, 0.4), (sx * 0.6, -2.1, 0.45), coat, bevel=0.12)              # legs back
+        k.box((2.0 if pose == "buff" else 1.6, 0.25, 0.3), (0, hy - 0.45, hz - 0.35), "#ef4444", bevel=0.06)
+        k.box((0.22, 0.9, 0.22), (0, -2.0 if pose == "buff" else -2.0, 2.4 if pose == "buff" else 1.5), coat,
+              rot=(-40, 0, 0), bevel=0.08)
+        return
     k.box((1.3, 2.6, 1.2), (0, 0, 1.55), coat, bevel=0.3)                                  # body
     k.box((1.15, 1.1, 1.05), (0, 1.55, 2.35), coat, bevel=0.3)                             # head
     k.box((0.7, 0.7, 0.5), (0, 2.25, 2.15), "#e8c79c", bevel=0.18)                         # snout
@@ -208,7 +248,7 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     elif style == "queen":
         queen(k)
     elif style == "dog":
-        dog(k)
+        dog(k, pose=arg)
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)

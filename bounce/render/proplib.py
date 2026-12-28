@@ -606,12 +606,73 @@ def finish_ribbon(k):
         k.box((0.45, 0.22, 0.45), (x * 1.1, 0.02, 4.3), "#111827" if x % 2 else "#ffffff", rough=0.6, bevel=0.0)
 
 
+# ------------------------------------------------------------------ fortes video (2026-12)
+
+def oven(k):
+    """Big bakery deck oven: steel body, glowing window, handle, knobs, a loaf tray on top."""
+    k.box((3.2, 2.4, 3.4), (0, 0, 1.9), "#c7ccd4", rough=0.3, bevel=0.12)
+    for x in (-1.3, 1.3):
+        k.box((0.3, 0.3, 0.3), (x, 0.9, 0.15), "#3f4652", bevel=0.05)                          # feet
+        k.box((0.3, 0.3, 0.3), (x, -0.9, 0.15), "#3f4652", bevel=0.05)
+    k.box((2.5, 0.1, 1.6), (0, 1.22, 2.0), "#2b2f36", rough=0.3, bevel=0.06)                     # door
+    k.box((1.9, 0.06, 1.0), (0, 1.28, 2.05), "#ff8a2a", emit=2.2, bevel=0.02)                     # fire glow
+    k.box((2.1, 0.22, 0.16), (0, 1.38, 2.95), "#e5e7eb", rough=0.25, bevel=0.05)                  # handle
+    for x in (-1.0, -0.5, 0.5, 1.0):
+        k.cyl(0.13, 0.12, (x, 1.25, 3.3), "#111827", rot=(90, 0, 0))                             # knobs
+    k.box((2.6, 1.8, 0.12), (0, 0, 3.66), "#9ca3af", rough=0.3)                                   # tray
+    for x in (-0.8, 0.0, 0.8):
+        k.sphere(0.4, (x, 0.0, 3.95), "#c98a3a", scale=(1.0, 0.6, 0.55))                         # loaves
+
+
+def tree_big(k):
+    """A whole tree with its roots and a clump of dirt: base at z 0, the roots hang below (hidden in the ground
+    until it is pulled out)."""
+    k.cyl(0.65, 6.5, (0, 0, 3.25), "#7a4a2c", r2=0.45, rough=0.9)
+    for (x, y, z, r) in ((0, 0, 7.6, 2.6), (-1.6, 0.4, 6.8, 1.9), (1.7, -0.3, 6.9, 2.0), (0.3, 1.2, 8.8, 1.8),
+                         (-0.5, -1.2, 8.4, 1.8)):
+        k.sphere(r, (x, y, z), "#3fa548" if r > 2 else "#5cc24a", rough=0.85)
+    k.sphere(1.3, (0, 0, -0.3), "#6a3e2a", scale=(1.2, 1.2, 0.7), rough=0.95)                    # dirt clump
+    for a in range(0, 360, 45):
+        ra = math.radians(a)
+        k.cyl(0.14, 2.2, (math.cos(ra) * 0.9, math.sin(ra) * 0.9, -1.1), "#8a5a3a",
+              rot=(math.degrees(0.6) * math.sin(ra), -math.degrees(0.6) * math.cos(ra), 0), r2=0.05)
+
+
+def grape(k):
+    """One single grape on a tiny stem (held between the fingers)."""
+    k.sphere(0.26, (0, 0, 0.3), "#7c3aed", scale=(1.0, 1.0, 1.15), rough=0.25)
+    k.cyl(0.03, 0.18, (0, 0, 0.62), "#4d7c0f")
+
+
+def iv_stand(k):
+    """Hospital drip ("soro"): wheeled pole, hook, a bag of fluid and the tube."""
+    for a in range(0, 360, 72):
+        ra = math.radians(a)
+        k.box((0.12, 0.7, 0.1), (math.sin(ra) * 0.35, math.cos(ra) * 0.35, 0.15), "#9ca3af", rot=(0, 0, -a))
+    k.cyl(0.06, 5.6, (0, 0, 2.95), "#d1d5db", rough=0.25)
+    k.box((0.9, 0.06, 0.06), (0, 0, 5.7), "#d1d5db")
+    k.box((0.75, 0.3, 1.1), (0.35, 0, 5.05), "#bfe3ff", emit=0.15, rough=0.15, bevel=0.12)       # bag
+    k.box((0.5, 0.05, 0.35), (0.35, 0.16, 5.1), "#ffffff", bevel=0.02)                            # label
+    k.cyl(0.035, 3.4, (0.35, 0, 2.8), "#e0f2fe", rough=0.2)                                      # tube
+
+
+def cake(k):
+    k.cyl(0.95, 0.7, (0, 0, 0.35), "#f9a8d4")
+    k.cyl(0.98, 0.12, (0, 0, 0.72), "#ffffff")
+    k.cyl(0.6, 0.5, (0, 0, 1.0), "#f472b6")
+    for a in range(0, 360, 60):
+        ra = math.radians(a)
+        k.cyl(0.05, 0.4, (math.cos(ra) * 0.35, math.sin(ra) * 0.35, 1.45), "#fde047")
+        k.sphere(0.06, (math.cos(ra) * 0.35, math.sin(ra) * 0.35, 1.7), "#fb923c", emit=2.0)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "oven tree_big grape iv_stand cake").split()}
 
 
 def build(name, parent=None):

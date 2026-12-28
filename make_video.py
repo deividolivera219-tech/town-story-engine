@@ -122,14 +122,15 @@ def _prop_xyz(path, t):
 def _hook_action(S, secs=1.0, fps=24):
     """Does something big happen in the hook's first second? Any of: a person moves 2.5+ studs (run, fall, launch,
     crowd surge; measured as the farthest point from where they started, so a fall-and-bounce counts), a moving
-    prop travels 2.5+ studs (crash, thrown object, vehicle), or a body visibly changes size (girth 0.3+)."""
+    prop travels 2.5+ studs (crash, thrown object, vehicle), or a body visibly changes size (girth or buff 0.3+)."""
     fr = S.bake(fps)["frames"][:int(secs * fps)]
     people = size = 0.0
     for n in fr[0]["actors"]:
         p0, g0 = fr[0]["actors"][n]["loc"], fr[0]["actors"][n].get("girth", 0.0)
         for f in fr:
             people = max(people, math.dist(p0, f["actors"][n]["loc"]))
-            size = max(size, abs(f["actors"][n].get("girth", 0.0) - g0))
+            size = max(size, abs(f["actors"][n].get("girth", 0.0) - g0),
+                       abs(f["actors"][n].get("buff", 0.0) - fr[0]["actors"][n].get("buff", 0.0)))
     props = 0.0
     for p in S.props:
         if p.get("path") and len(p["path"]) > 1:
