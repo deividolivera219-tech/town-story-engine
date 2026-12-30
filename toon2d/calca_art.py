@@ -101,9 +101,15 @@ def _f(size):
     return font(size, BOLD)
 
 
+def _pendura(c, k, fora):
+    c.scale(0.315, 0.62)
+    (_missing(c) if fora else pants(c, CORES[k], w=15))
+
+
 @_prop
-def armario(c, fora=0.0, conta=0.0):
-    """The open wardrobe. fora = bit mask of missing pairs; conta n = the first n wear a number."""
+def armario(c, fora=0.0, conta=0.0, peca=_pendura):
+    """The open wardrobe. fora = bit mask of missing pieces; conta n = the first n wear a number;
+    peca(c, k, missing) draws what hangs on hanger k."""
     shape(c, rrect_path(-500, -1180, 1000, 1180, 26), 0x2F9E8F, w=11, k=0.12)
     shape(c, rrect_path(-452, -1132, 904, 1086, 10), 0x143F4A, w=9, k=0.1)
     c.drawLine(-440, -1070, 440, -1070, stroke(INK, 26))
@@ -119,8 +125,7 @@ def armario(c, fora=0.0, conta=0.0):
         c.drawPath(h, stroke(0xD9893B, 9))
         c.save()
         c.translate(x, -795)
-        c.scale(0.315, 0.62)
-        (_missing(c) if int(fora) >> k & 1 else pants(c, CORES[k], w=15))
+        peca(c, k, int(fora) >> k & 1)
         c.restore()
         if k < conta:
             circle(c, x, -540, 34, 0xFFD43B, w=6)
@@ -301,8 +306,8 @@ def tamanhos(c, n=4.0):
 
 
 @_prop
-def celular(c, cor=0.0, n=1.0):
-    """The shop screen on a phone."""
+def celular(c, cor=0.0, n=1.0, peca=pants, cores=CORES):
+    """The shop screen on a phone; peca(c, colour) draws the product."""
     shape(c, rrect_path(-330, -620, 660, 1240, 66), 0x1B1A22, w=10)
     shape(c, rrect_path(-292, -582, 584, 1164, 40), 0xFFFFFF, w=0, k=0)
     shape(c, rrect_path(-292, -582, 584, 130, 30), 0xFF6A00, w=0, k=0.05)
@@ -310,12 +315,13 @@ def celular(c, cor=0.0, n=1.0):
     c.save()
     c.translate(0, -110)
     c.scale(0.86, 0.86)
-    pants(c, CORES[int(cor)])
+    peca(c, cores[int(cor)])
     c.restore()
-    for k, cl in enumerate(CORES):
+    for k, cl in enumerate(cores):
+        x = 40 * (2 * k - len(cores) + 1)
         if k == int(cor):
-            c.drawCircle(-200 + 80 * k, 238, 38, stroke(0xFF6A00, 9))
-        circle(c, -200 + 80 * k, 238, 27, cl, w=5)
+            c.drawCircle(x, 238, 38, stroke(0xFF6A00, 9))
+        circle(c, x, 238, 27, cl, w=5)
     text(c, "- %d +" % int(n), 0, 372, 66, INK, name=BOLD)
     shape(c, rrect_path(-230, 418, 460, 116, 56), 0xFF6A00, w=8)
     text(c, "COMPRAR", 0, 498, 62, 0xFFFFFF, name=BOLD)
@@ -351,14 +357,14 @@ def _sofa(c, x, cl):
     shape(c, rrect_path(x + 70, y - 170, 380, 120, 26), shade(cl, 0.18), w=8)
 
 
-def _quadro(c, x, y):
+def _quadro(c, x, y, peca=lambda c, k: pants(c, CORES[(0, 1, 5)[k]], w=16)):
     shape(c, rrect_path(x - 150, y - 110, 300, 220, 12), 0x5F3DC4, w=9)
     shape(c, rrect_path(x - 122, y - 82, 244, 164, 6), 0xFFF3BF, w=6)
     for k in range(3):
         c.save()
         c.translate(x - 74 + 74 * k, y)
         c.scale(0.16, 0.2)
-        pants(c, CORES[(0, 1, 5)[k]], w=16)
+        peca(c, k)
         c.restore()
 
 

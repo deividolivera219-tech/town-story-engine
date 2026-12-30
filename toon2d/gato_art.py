@@ -10,10 +10,10 @@ CAT_D = 0xC86F1E
 CAT_L = 0xFFE3C2
 
 
-def gato(c, x, y, s=1.0, flip=1, mouth=0.0, eyes=0.0, angry=0.0, run=0.0, ph=0.0, tail=0.0, happy=0.0, fur=0.0):
+def gato(c, x, y, s=1.0, flip=1, mouth=0.0, eyes=0.0, angry=0.0, run=0.0, ph=0.0, tail=0.0, happy=0.0, fur=0.0, roupa=None):
     """The cat standing on four legs, seen from the side, head turned to the camera.
     mouth 0..1 (open, screaming), eyes 0..1 (wide open), angry 0..1 (brows), run 0..1 (legs cycling, from ph),
-    happy 1: closed smiling eyes and a heart; fur 1: fur standing up."""
+    happy 1: closed smiling eyes and a heart; fur 1: fur standing up; roupa(c): clothes over the body, under the head."""
     c.save()
     c.translate(x, y)
     c.scale(s * flip, s)
@@ -45,6 +45,8 @@ def gato(c, x, y, s=1.0, flip=1, mouth=0.0, eyes=0.0, angry=0.0, run=0.0, ph=0.0
             c.drawPath(poly_path([(fx, -222), (fx + 12, -222 - 40 * fur), (fx + 24, -222)]), fill(CAT))
             c.drawPath(poly_path([(fx, -222), (fx + 12, -222 - 40 * fur), (fx + 24, -222)]), stroke(INK, 4))
     shape(c, ellipse_path(40, -120, 90, 40), CAT_L, w=0)
+    if roupa:
+        roupa(c)
     # head (always faces the camera: undo the flip)
     c.save()
     c.translate(140, -280)

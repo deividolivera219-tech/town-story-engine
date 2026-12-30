@@ -167,6 +167,8 @@ def draw(c, look, p, t=0.0):
             for w_, cl in ((arm_w + 2 * LW, INK), (arm_w, look.sleeve)):
                 c.drawPath(arm, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=w_,
                                            StrokeCap=skia.Paint.kRound_Cap, Color=col(cl)))
+            if "cuff" in look.fx:            # short sleeve over the bare arm
+                look.fx["cuff"](c, arm, arm_w)
             circle(c, hx, hy, 22 - 6 * max(-b, 0), look.skin, w=LW)
             continue
         capsule(c, sx, sy, ex, ey, arm_w, look.sleeve, k=0.10)
