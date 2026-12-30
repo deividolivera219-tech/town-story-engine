@@ -1,4 +1,4 @@
-"""Shared stage for the date stories (barraco, minuto, maes) and the town stories (ligacao, prato, onibus, lembranca, banco, fila).
+"""Shared stage for the date stories (barraco, minuto, maes) and the town stories (ligacao, prato, onibus, lembranca, banco, fila) and calca.
 
 Narration: ElevenLabs "Will - Deep, Smooth and Affectionate".
 python -m toon2d.datas_voice <clip>       word timings
@@ -27,6 +27,7 @@ from . import natal_art as NA
 from . import datas_art as D
 from . import cidade_art as CA
 from . import praca_art as PC
+from . import calca_art as KA
 from .engine import Film, render
 from .vingadores import REST, push, rule, pow_, tag
 
@@ -43,7 +44,7 @@ LYING = dict(lean=-88, squash=0.85, armL=150, armR=150, elbL=10, elbR=10)
 
 
 def make_looks():
-    return PC.looks(CA.looks(D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS))))))))
+    return KA.looks(PC.looks(CA.looks(D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS)))))))))
 
 
 class Stage:
