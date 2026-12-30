@@ -1,0 +1,285 @@
+"""'A Loja de Lembrancas': in this town you can sell your memories. See datas.py for how to run it."""
+from . import elogio_art as EL
+from . import praca_art as P
+from .datas import BASE, G, GIVE, HUG, LYING, OPEN, UP, Stage, run
+
+
+def build():
+    st = Stage("lembranca", dict(
+        BASE,
+        loja=(EL.loja, dict(z=-100)),
+        pote=(P.pote, dict(col=0.0, preco="", ph=0.0, z=20)),
+        pote2=(P.pote, dict(col=1.0, preco="", ph=0.0, z=20)),
+        balcao=(P.balcao, dict(z=50)),
+        forno=(P.forno, dict(ph=0.0, z=-20)),
+        pratos=(P.almoco, dict(n=5.0, z=30)),
+        bilhete=(P.bilhete, dict(l1="SE EU TE ESQUECER,", l2="ME CONTA TUDO", l3="DE NOVO.", z=10)),
+    ))
+    at, w, B1, put, prop, sh, cl, two, sfx, fx = st.at, st.w, st.b1, st.put, st.prop, st.sh, st.cl, st.two, st.sfx, st.fx
+    SHOP, SHACK, NIGHT = "loja_lemb", "barraco", "bairro_noite"
+
+    # 0. hook: here you can sell your memories; the happier, the more expensive
+    t, a, b = 0.0, at(0, "vender"), at(0, "quanto")
+    st.scene(t)
+    prop("pote", t, 540, G - 260, 1.5, run=a)
+    fx(t, "sparkle", a, x=540, y=G - 600, s=2.2)
+    sh(t, a, SHOP, (540, G - 560, 1.0), (540, G - 600, 1.25))
+    st.scene(a)
+    prop("balcao", a, 540, G)
+    put("dono", a, 760, expr="smug", flip=-1, z=-10, **GIVE)
+    put("rica", a, 290, expr="joy", hold=P.pote_mao, armR=70, elbR=50, z=-10)
+    sh(a, b, SHOP, two(530, G - 130, 1.05), two(530, G - 130, 1.2))
+    st.scene(b)
+    prop("pote", b, 290, G - 120, 0.9, run=B1[0], preco="R$ 10")
+    prop("pote2", b, 780, G - 120, 1.15, run=B1[0], preco="R$ 9 MIL")
+    fx(w(0, "cara"), "sparkle", 1.2, x=780, y=G - 420, s=1.8)
+    sh(b, B1[0], SHOP, two(540, G - 60, 1.0), two(640, G - 60, 1.15))
+    st.pow(w(0, "cara"), B1[0], "MAIS CARA!")
+    st.rule(0.05, b, "AQUI VOCÊ PODE VENDER AS SUAS LEMBRANÇAS!")
+    sfx((0.05, "sparkle", 0.8), (0.1, "boom", 0.4), (a, "door_open", 0.5), (b, "coin", 0.7), (w(0, "cara"), "coin", 0.9))
+
+    # 1. the baker sold his own wedding and bought a new oven; his wife didn't like it
+    t, a, b = at(1), at(1, "comprou"), at(1, "esposa") - 0.1
+    st.scene(t)
+    prop("balcao", t, 540, G)
+    put("chef", t, 330, expr="smile", hold=P.pote_rosa_mao, armR=70, elbR=50, z=-10)
+    put("dono", t, 770, expr="joy", flip=-1, z=-10, **GIVE)
+    sh(t, a, SHOP, two(540, G - 130, 1.15))
+    st.tag(w(1, "casamento"), a, "O PRÓPRIO CASAMENTO")
+    st.scene(a)
+    prop("forno", a, 730, G, 1.25, run=b)
+    put("chef", a, 320, expr="joy", **UP)
+    fx(a, "sparkle", b - a, x=730, y=G - 400, s=1.8)
+    sh(a, b, "bakery", two(540, G - 60, 1.1))
+    st.pow(w(1, "forno"), b, "FORNO NOVO!")
+    st.scene(b)
+    put("senhora", b, 330, expr="angry", armL=40, elbL=-110, armR=95, elbR=0)
+    put("chef", b, 790, expr="shock", flip=-1)
+    st.f.shake(w(1, "gostou"), 0.4, 14)
+    sh(b, B1[1], "bakery", two(560, G - 40, 1.2))
+    st.bub("QUE CASAMENTO?!", b, B1[1], 640, 420, side=-1, who="chef")
+    sfx((t, "ui_pop", 0.5), (a, "ding", 0.7), (w(1, "gostou"), "thud", 0.8), (w(1, "gostou") + 0.2, "laugh_crowd", 0.6))
+
+    # 2. the mayor sold the memory of lunch, and had lunch five times
+    t, a = at(2), at(2, "e")
+    st.scene(t)
+    prop("balcao", t, 540, G)
+    put("prefeito", t, 330, expr="proud", hold=P.pote_mao, armR=70, elbR=50, z=-10)
+    put("dono", t, 770, expr="smile", flip=-1, z=-10, **GIVE)
+    sh(t, a, SHOP, two(540, G - 130, 1.15))
+    st.tag(w(2, "almoço"), a, "O ALMOÇO")
+    st.scene(a)
+    prop("balcao", a, 540, G)
+    p = prop("pratos", a, 760, G - 290, 0.9, n=1.0)
+    d = (B1[2] - a - 0.3) / 5
+    for k in range(5):
+        p.at(a + d * k, 0, n=float(k + 1))
+        sfx((a + d * k, "plate", 0.8))
+    put("prefeito", a, 400, expr="joy", z=-10, armL=60, elbL=100, armR=60, elbR=100)
+    sh(a, B1[2], "prefeitura", two(540, G - 130, 1.1), two(540, G - 130, 1.25))
+    st.pow(w(2, "cinco"), B1[2], "5 VEZES!")
+    sfx((w(2, "vezes"), "laugh_crowd", 0.6))
+
+    # 3. I'm Beto; one day I got very ill, and the medicine cost a fortune
+    t, a, b = at(3), at(3, "um"), at(3, "e")
+    st.scene(t)
+    put("beto", t, 540, expr="smile")
+    sh(t, a, "bairro", cl(540, "beto", 1.5))
+    st.lab(w(3, "beto"), a, "BETO", 540)
+    st.scene(a)
+    prop("cama", a, 540, G, 1.0)
+    put("beto", a, 740, y=G - 100, z=300, expr="dizzy", **LYING)
+    put("mae_beto", a, 200, expr="worried", z=-200, looky=0.5)
+    sh(a, b, SHACK, two(530, G - 60, 1.12))
+    st.scene(b)
+    put("mae_beto", b, 400, expr="shock", hold=P.remedio_mao, armR=70, elbR=60, lookx=0.8)
+    sh(b, B1[3], "bairro", two(560, G - 130, 1.15))
+    st.pow(w(3, "fortuna"), B1[3], "R$ 9.999!")
+    sfx((w(3, "beto"), "ui_pop", 0.4), (a, "sad", 0.7), (w(3, "fortuna"), "ui_error", 0.6))
+
+    # 4. my mum went out in the small hours, alone; and came back with the medicine in her hand
+    t, a, b = at(4), at(4, "sozinha") - 0.3, at(4, "e")
+    st.scene(t)
+    put("mae_beto", t, 200, expr="worried").walk(t, a, 620)
+    sh(t, a, NIGHT, two(500, G - 40, 1.05))
+    st.scene(a)
+    prop("loja", a, 700, G - 10, 0.95)
+    put("mae_beto", a, 200, expr="teary", lookx=0.7)
+    sh(a, b, NIGHT, two(520, G - 110, 1.0))
+    st.scene(b)
+    prop("porta", b, 700, G - 10, open=1.0)
+    put("mae_beto", b, 420, expr="smile", hold=P.remedio_mao, armR=70, elbR=70)
+    prop("luz", b, 520, G - 380, 0.6, run=B1[4])
+    sh(b, B1[4], SHACK, two(530, G - 50, 1.2))
+    st.tag(w(4, "remédio"), B1[4], "O REMÉDIO")
+    sfx((t, "crickets", 0.5), (t + 0.3, "step_concrete", 0.6), (t + 0.8, "step_concrete", 0.6), (b, "door_open", 0.7), (w(4, "remédio"), "sparkle", 0.6))
+
+    # 5. I got well! I ran to hug her
+    t, a = at(5), at(5, "corri")
+    st.scene(t)
+    put("beto", t, 540, expr="joy", **UP)
+    fx(t, "rays", a - t, x=540, y=G - 420)
+    sh(t, a, SHACK, two(540, G - 50, 1.25))
+    st.pow(w(5, "sarei"), a, "SAREI!")
+    st.scene(a)
+    put("mae_beto", a, 780, expr="neutral", flip=-1)
+    put("beto", a, 60, expr="joy", **OPEN).walk(a, B1[5] - 0.1, 480, "run")
+    fx(a, "speed", B1[5] - a)
+    sh(a, B1[5], SHACK, two(520, G - 40, 1.1))
+    sfx((w(5, "sarei"), "applause", 0.6), (a, "whoosh", 0.7))
+
+    # 6. but she looked at me and asked: who are you, boy?
+    t, a = at(6), at(6, "quem")
+    st.scene(t)
+    put("mae_beto", t, 700, expr="worried", flip=-1, lean=-6)
+    put("beto", t, 360, expr="joy", **OPEN).at(w(6, "perguntou"), 0.2, expr="worried", armL=20, armR=20)
+    sh(t, a, SHACK, two(530, G - 50, 1.25))
+    st.scene(a)
+    put("mae_beto", a, 540, expr="worried", tilt=6)
+    sh(a, B1[6], SHACK, cl(540, "mae_beto", 1.35, y=G - 40), cl(540, "mae_beto", 1.65, y=G - 40))
+    st.bub("QUEM É VOCÊ,|MENINO?", a, B1[6], 540, 390, who="mae_beto")
+    sfx((a, "thud", 0.9), (w(6, "menino"), "powerdown", 0.4))
+
+    # 7. she had sold every memory of me
+    t, a = at(7), at(7, "todas")
+    st.scene(t)
+    put("beto", t, 540, expr="shock").at(w(7, "vendido"), 0.3, expr="teary")
+    sh(t, a, SHACK, cl(540, "beto", 1.6), cl(540, "beto", 2.0))
+    st.scene(a)
+    prop("balcao", a, 540, G)
+    put("dono", a, 790, expr="sad", flip=-1, z=-10)
+    put("mae_beto", a, 310, expr="cry", hold=P.pote_mao, armR=70, elbR=50, z=-10)
+    prop("luz", a, 420, G - 480, 0.6, run=B1[7])
+    sh(a, B1[7], SHOP, two(540, G - 130, 1.12), two(440, G - 150, 1.4))
+    st.pow(w(7, "mim"), B1[7], "TODAS.")
+    sfx((t, "sad", 0.7), (w(7, "mim"), "boom", 0.6), (w(7, "mim") + 0.4, "sad", 0.7))
+
+    # 8. I ran to the shop; my memories were there, glowing in a jar; to buy them back cost a million
+    t, a, b = at(8), at(8, "as"), at(8, "pra")
+    st.scene(t)
+    prop("loja", t, 780, G - 10, 0.85)
+    put("beto", t, 60, expr="cry").walk(t, a, 480, "run")
+    sh(t, a, NIGHT, two(540, G - 80, 1.02))
+    st.scene(a)
+    prop("pote", a, 700, G - 40, 1.45, run=b)
+    put("beto", a, 260, expr="teary", lookx=0.8, armR=80, elbR=10)
+    fx(a, "sparkle", b - a, x=700, y=G - 380, s=2.0)
+    sh(a, b, SHOP, two(540, G - 90, 1.15), two(560, G - 90, 1.3))
+    st.tag(w(8, "lembranças"), b, "AS MINHAS LEMBRANÇAS")
+    st.scene(b)
+    prop("pote", b, 680, G - 40, 1.45, run=B1[8], preco="R$ 1 MILHÃO")
+    put("beto", b, 230, expr="cry")
+    st.f.shake(w(8, "milhão"), 0.4, 14)
+    sh(b, B1[8], SHOP, two(540, G - 90, 1.05), two(560, G - 90, 1.15))
+    st.pow(w(8, "milhão"), B1[8], "UM MILHÃO!")
+    sfx((t, "step_concrete", 0.7), (t + 0.3, "step_concrete", 0.7), (t + 0.6, "step_concrete", 0.7), (a, "sparkle", 0.8),
+        (w(8, "milhão"), "boom", 0.7))
+
+    # 9. the owner handed me a note: son, if I forget you, tell me everything again. I'll love you all over again
+    t, a, b = at(9), at(9, "filho"), at(9, 16)
+    st.scene(t)
+    put("dono", t, 340, expr="moved", hold=P.bilhete_mao, armR=75, elbR=40)
+    put("beto", t, 800, expr="teary", flip=-1)
+    sh(t, a, SHOP, two(560, G - 50, 1.2))
+    st.scene(a)
+    prop("luz", a, 540, G - 560, 1.1, run=b)
+    prop("bilhete", a, 540, G - 560, 1.0)
+    sh(a, b, SHOP, (540, G - 540, 1.0), (540, G - 540, 1.14))
+    st.scene(b)
+    put("beto", b, 480, expr="cry", hold=P.bilhete_mao, armR=70, elbR=60)
+    fx(b, "hearts", B1[9] - b, x=560, y=G - 740, s=1.2)
+    sh(b, B1[9], SHOP, two(540, G - 60, 1.35), two(540, G - 60, 1.55))
+    st.pow(b + 0.1, B1[9], "TE AMO OUTRA VEZ")
+    sfx((t, "cloth", 0.6), (a, "sparkle", 0.7), (b, "sad", 0.6))
+
+    # 10. so every night I told her our story
+    t, a = at(10), at(10, "eu")
+    st.scene(t)
+    prop("cama", t, 700, G, 0.9)
+    put("mae_beto", t, 640, expr="neutral", flip=-1)
+    put("beto", t, 320, expr="smile", **GIVE)
+    sh(t, a, SHACK, two(510, G - 40, 1.15))
+    st.tag(w(10, "noite"), a, "TODA NOITE")
+    st.scene(a)
+    prop("luz", a, 540, G - 420, 0.75, run=B1[10])
+    put("beto", a, 360, expr="joy", **OPEN)
+    put("mae_beto", a, 750, expr="moved", flip=-1)
+    sh(a, B1[10], SHACK, two(550, G - 50, 1.25))
+    st.bub("ERA UMA VEZ|VOCÊ E EU...", a, B1[10], 480, 420, who="beto")
+    sfx((t, "crickets", 0.4), (a, "sparkle", 0.6))
+
+    # 11. "I learned to walk in the kitchen; you cried for joy"
+    t, a = at(11), at(11, "você")
+    st.scene(t)
+    prop("luz", t, 540, G - 350, 0.9, a=0.5, run=a)
+    p = put("beto_crianca", t, 250, expr="joy", s=0.75, **OPEN)
+    p.walk(t, a, 620)
+    sh(t, a, "kitchen", two(480, G + 20, 1.2))
+    st.tag(t, a, "OS PRIMEIROS PASSOS")
+    st.scene(a)
+    prop("luz", a, 540, G - 350, 0.9, a=0.5, run=B1[11])
+    put("mae_beto", a, 660, expr="cry", flip=-1, **UP)
+    put("beto_crianca", a, 330, expr="joy", s=0.75, **UP)
+    fx(a, "hearts", B1[11] - a, x=540, y=G - 760, s=1.2)
+    sh(a, B1[11], "kitchen", two(510, G - 20, 1.15))
+    sfx((t + 0.2, "step_wood", 0.6), (t + 0.7, "step_wood", 0.6), (t + 1.2, "step_wood", 0.6), (a, "applause", 0.5))
+
+    # 12. until one night she interrupted me: "and you were wearing blue socks"
+    t, a, b = at(12), at(12, "ela"), at(12, 7)
+    st.scene(t)
+    put("beto", t, 360, expr="smile", **OPEN)
+    put("mae_beto", t, 750, expr="neutral", flip=-1)
+    sh(t, a, SHACK, two(550, G - 40, 1.15))
+    st.scene(a)
+    put("mae_beto", a, 540, expr="shock", armR=60, elbR=90)
+    sh(a, b, SHACK, cl(540, "mae_beto", 1.5), cl(540, "mae_beto", 1.8))
+    st.scene(b)
+    prop("luz", b, 540, G - 150, 0.75, run=B1[12])
+    put("beto_meia", b, 540, expr="joy", s=0.9, armL=100, armR=100)
+    sh(b, B1[12], "kitchen", (540, G - 170, 1.2), (540, G - 170, 1.75))
+    st.tag(w(12, "meia"), B1[12], "MEIA AZUL!")
+    sfx((a, "rise", 0.6), (w(12, "meia"), "ding", 0.8), (w(12, "azul"), "sparkle", 0.9))
+
+    # 13. I had never told her about the socks; she remembered by herself; some love doesn't fit in a jar
+    t, a, b = at(13), at(13, "ela"), at(13, "tem")
+    st.scene(t)
+    put("beto", t, 540, expr="shock").at(w(13, "meia"), 0.3, expr="cry")
+    sh(t, a, SHACK, cl(540, "beto", 1.6), cl(540, "beto", 1.9))
+    st.scene(a)
+    put("mae_beto", a, 640, expr="cry", flip=-1, **HUG)
+    put("beto", a, 440, expr="cry", z=30, **HUG)
+    prop("luz", a, 540, G - 440, 0.95, run=b)
+    fx(a, "hearts", b - a, x=540, y=G - 760, s=1.3)
+    sh(a, b, SHACK, two(535, G - 20, 1.25), two(535, G - 20, 1.4))
+    st.pow(w(13, "lembrou"), b, "ELA LEMBROU!")
+    st.scene(b)
+    p = prop("pote", b, 540, G - 120, 1.4, run=B1[13])
+    k = w(13, "pote")
+    p.at(k, 0, x=-3000)
+    put("mae_beto", k, 640, expr="joy", flip=-1, **HUG)
+    put("beto", k, 440, expr="joy", z=30, **HUG)
+    fx(k, "burst", 0.45, x=540, y=G - 420, s=1.2)
+    fx(k, "hearts", B1[13] - k + 0.1, x=540, y=G - 800, s=1.4)
+    fx(k, "rays", B1[13] - k + 0.1, x=540, y=G - 420)
+    sh(b, B1[13], SHOP, (540, G - 420, 1.0), (540, G - 380, 1.15))
+    st.pow(k, B1[13], "É AMOR DEMAIS!")
+    sfx((t, "sad", 0.4), (a, "sparkle", 0.8), (k, "balloon_pop", 0.9), (k + 0.1, "sparkle", 0.9))
+
+    # 14. and you, which memory wouldn't you sell for any money?
+    t, a = at(14), at(14, "comenta")
+    st.scene(t)
+    prop("pote", t, 740, G - 20, 1.3, run=a, preco="R$ ???")
+    put("beto", t, 300, expr="smile", **GIVE)
+    sh(t, a, SHOP, two(540, G - 80, 1.1))
+    st.scene(a)
+    prop("luz", a, 540, G - 440, 1.0, run=st.end)
+    put("mae_beto", a, 690, expr="joy", flip=-1, **UP)
+    put("beto", a, 390, expr="joy", **UP)
+    sh(a, st.end, SHACK, two(540, G - 50, 1.05))
+    sfx((t, "ui_question", 0.5), (a, "applause", 0.5))
+    st.ending("QUAL LEMBRANÇA?")
+    return st
+
+
+if __name__ == "__main__":
+    run(build, [((0,), "light"), ((3,), "soft"), ((6,), "dark"), ((9,), "soft"), ((12,), "epic"), ((14,), "light")])

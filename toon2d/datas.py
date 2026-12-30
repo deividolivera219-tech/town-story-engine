@@ -1,4 +1,4 @@
-"""Shared stage for the date stories (barraco, minuto, maes) and the town stories (ligacao, prato, onibus).
+"""Shared stage for the date stories (barraco, minuto, maes) and the town stories (ligacao, prato, onibus, lembranca, banco, fila).
 
 Narration: ElevenLabs "Will - Deep, Smooth and Affectionate".
 python -m toon2d.datas_voice <clip>       word timings
@@ -26,6 +26,7 @@ from . import troca_art as TA
 from . import natal_art as NA
 from . import datas_art as D
 from . import cidade_art as CA
+from . import praca_art as PC
 from .engine import Film, render
 from .vingadores import REST, push, rule, pow_, tag
 
@@ -42,7 +43,7 @@ LYING = dict(lean=-88, squash=0.85, armL=150, armR=150, elbL=10, elbR=10)
 
 
 def make_looks():
-    return CA.looks(D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS)))))))
+    return PC.looks(CA.looks(D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS))))))))
 
 
 class Stage:
@@ -52,7 +53,7 @@ class Stage:
         self.dir = os.path.join(ROOT, "bounce", "clips", clip)
         tm = json.load(open(os.path.join(self.dir, "audio", "timings.json"), encoding="utf8"))
         self.black, self.ln = tm["black"], tm["lines"]
-        self.end = tm["duration"] + 4.7                                     # lands on 2:00
+        self.end = tm["duration"] + 4.7                                     # lands on 2:00 (or 1:30, see datas_voice)
         self.f = Film(self.end, fps=30)
         self.f.fx2 = True
         self.looks = make_looks()

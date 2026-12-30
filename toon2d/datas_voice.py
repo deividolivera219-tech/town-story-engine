@@ -14,9 +14,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
 TAIL = 1.2                      # black after the last word
-SPOKEN = 114.3                  # narration length wanted, so the finished video lands on 2:00
+SPOKEN = dict(lembranca=84.8, banco=84.8, fila=84.8)     # narration length wanted: these land on 1:30, the others on 2:00
 REVEAL = dict(barraco=(12, 13, 16), minuto=(12, 13, 16), maes=(12, 13, 16),
-              ligacao=(6, 16, 17, 18), prato=(11, 16, 17), onibus=(10, 12, 15))     # lines that get a 3x longer breath
+              ligacao=(6, 16, 17, 18), prato=(11, 16, 17), onibus=(10, 12, 15),
+              lembranca=(7, 8, 10, 13, 14), banco=(10, 11, 12), fila=(8, 10, 11, 12))     # lines that get a 3x longer breath
 
 
 def main(clip):
@@ -30,9 +31,10 @@ def main(clip):
             lines.append([])
         else:
             lines[-1].append((x["text"], x["start"], x["end"]))
-    assert len(lines) == 20 and all(lines), [len(x) for x in lines]
-    weight = np.array([3.0 if i in REVEAL[clip] else 1.0 for i in range(1, 20)])
-    extra = max(0.0, SPOKEN - len(vo) / SR) * weight / weight.sum()
+    n = open(os.path.join(aud, "..", "script.txt"), encoding="utf8").read().count("[")
+    assert len(lines) == n and all(lines), [len(x) for x in lines]
+    weight = np.array([3.0 if i in REVEAL[clip] else 1.0 for i in range(1, n)])
+    extra = max(0.0, SPOKEN.get(clip, 114.3) - len(vo) / SR) * weight / weight.sum()
     hop = SR // 200
     e = np.sqrt(np.convolve(vo ** 2, np.ones(hop * 2) / (hop * 2), "same"))
     parts, out, a, shift = [], [], 0, 0.0
