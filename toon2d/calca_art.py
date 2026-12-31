@@ -107,15 +107,15 @@ def _pendura(c, k, fora):
 
 
 @_prop
-def armario(c, fora=0.0, conta=0.0, peca=_pendura):
+def armario(c, fora=0.0, conta=0.0, peca=_pendura, n=6):
     """The open wardrobe. fora = bit mask of missing pieces; conta n = the first n wear a number;
-    peca(c, k, missing) draws what hangs on hanger k."""
+    peca(c, k, missing) draws what hangs on hanger k of n."""
     shape(c, rrect_path(-500, -1180, 1000, 1180, 26), 0x2F9E8F, w=11, k=0.12)
     shape(c, rrect_path(-452, -1132, 904, 1086, 10), 0x143F4A, w=9, k=0.1)
     c.drawLine(-440, -1070, 440, -1070, stroke(INK, 26))
     c.drawLine(-440, -1070, 440, -1070, stroke(0xDDE3EA, 14))
-    for k in range(6):
-        x = -372 + 149 * k
+    for k in range(n):
+        x = (2 * k - n + 1) * 447 / n
         h = skia.Path()
         h.moveTo(x, -1072)
         h.lineTo(x, -1040)
