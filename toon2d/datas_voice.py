@@ -14,10 +14,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
 TAIL = 1.2                      # black after the last word
-SPOKEN = dict(lembranca=84.8, banco=84.8, fila=84.8, calca=0, polo=0, jeans=0, flor=0, casaco=0, conjunto=0, regata=0)     # narration length wanted: these land on 1:30, the others on 2:00
+SPOKEN = dict(lembranca=84.8, banco=84.8, fila=84.8, calca=0, polo=0, jeans=0, flor=0, casaco=0, conjunto=0, regata=0, esmaga=0)     # narration length wanted: these land on 1:30, the others on 2:00
 REVEAL = dict(barraco=(12, 13, 16), minuto=(12, 13, 16), maes=(12, 13, 16),
               ligacao=(6, 16, 17, 18), prato=(11, 16, 17), onibus=(10, 12, 15),
-              lembranca=(7, 8, 10, 13, 14), banco=(10, 11, 12), fila=(8, 10, 11, 12), calca=(), polo=(), jeans=(), flor=(), casaco=(), conjunto=(), regata=())     # lines that get a 3x longer breath
+              lembranca=(7, 8, 10, 13, 14), banco=(10, 11, 12), fila=(8, 10, 11, 12), calca=(), polo=(), jeans=(), flor=(), casaco=(), conjunto=(), regata=(), esmaga=())     # lines that get a 3x longer breath
 
 
 def main(clip):
