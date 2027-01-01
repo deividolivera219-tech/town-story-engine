@@ -1,4 +1,4 @@
-"""Shared stage for the date stories (barraco, minuto, maes) and the town stories (ligacao, prato, onibus, lembranca, banco, fila), calca, polo, jeans, flor and casaco.
+"""Shared stage for the date stories (barraco, minuto, maes) and the town stories (ligacao, prato, onibus, lembranca, banco, fila), calca, polo, jeans, flor, casaco and conjunto.
 
 Narration: ElevenLabs "Will - Deep, Smooth and Affectionate".
 python -m toon2d.datas_voice <clip>       word timings
@@ -32,6 +32,7 @@ from . import polo_art as PO
 from . import jeans_art as JE
 from . import flor_art as FL
 from . import casaco_art as CS
+from . import conjunto_art as CJ
 from .engine import Film, render
 from .vingadores import REST, push, rule, pow_, tag
 
@@ -48,7 +49,7 @@ LYING = dict(lean=-88, squash=0.85, armL=150, armR=150, elbL=10, elbR=10)
 
 
 def make_looks():
-    return CS.looks(FL.looks(JE.looks(PO.looks(KA.looks(PC.looks(CA.looks(D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS)))))))))))))
+    return CJ.looks(CS.looks(FL.looks(JE.looks(PO.looks(KA.looks(PC.looks(CA.looks(D.looks(PI.looks(FA.looks(AL.looks(PA.looks(dict(ES.LOOKS))))))))))))))
 
 
 class Stage:
