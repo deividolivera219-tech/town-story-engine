@@ -297,7 +297,7 @@ def build():
     fx(c, "sparkle", B1[13] - c, x=540, y=G - 180, s=2.0)
     sh(c, B1[13], "r_rosa", two(540, G - 20, 1.1), two(540, G + 50, 1.4))
     st.tag(c, B1[13], "DE CALÇA VERDE!")
-    sfx((m, "monster_growl", 0.5), (a, "whoosh", 0.8), (b, "boom", 0.8), (c, "laugh_crowd", 0.7), (w(13, "verde"), "sparkle", 0.7))
+    sfx((m, "deflate", 0.8), (a, "whoosh", 0.8), (b, "boom", 0.8), (c, "laugh_crowd", 0.7), (w(13, "verde"), "sparkle", 0.7))
 
     # 14. comment: black, grey, beige or green?
     t, m = at(14), at(14, "bege")
