@@ -124,7 +124,7 @@ def espelho(c, ph=0.0):
     shape(c, rrect_path(-228, -898, 456, 806, 34), 0xCFE9F3, w=8, k=0.06)
     c.save()
     c.clipRect(skia.Rect.MakeLTRB(-226, -896, 226, -94))
-    ch.draw(c, looks({})["pai_p"], dict(ch.POSE, x=-26, y=-110, s=0.86, back=1, lean=9 * math.sin(ph * 9), armL=120, elbL=40, armR=120, elbR=40), ph)
+    ch.draw(c, looks({})["pai_e"], dict(ch.POSE, x=-26, y=-110, s=0.86, back=1, lean=9 * math.sin(ph * 9), armL=120, elbL=40, armR=120, elbR=40), ph)
     for x in (-150, -90):
         c.drawLine(x, -560, x + 130, -790, stroke(0xFFFFFF, 22, 130))
     c.restore()
@@ -182,7 +182,7 @@ def looks(L):
     pai = dict(skin="brown", shirt=0x37B24D, shoes=0xFFFFFF, hair=0x1E1512, hair_style="short", eyes=0x3A2414, height=1.2, width=1.08, extras=("mustache",))
     L["pai_j"] = ch.Look(pants=JUSTA, fx=dict(body=_apertada), **pai)
     kw = dict(skin="brown", shoes=J.BOTA, eyes=0x3A2414)
-    L["pai_p"] = ch.Look(pants=J.CORES[1], fx=J.vestida(1), **dict(pai, shoes=J.BOTA))
+    L["pai_e"] = ch.Look(pants=J.CORES[1], fx=J.vestida(1), **dict(pai, shoes=J.BOTA))
     L["vo_e"] = ch.Look(shirt=0x20C997, pants=J.CORES[2], hair=0xE9ECEF, hair_style="bun", height=1.04, extras=("glasses",), fx=J.vestida(2), **kw)
     L["mae_e"] = ch.Look(shirt=0xFFC21A, pants=J.CORES[3], hair=0x3B2116, hair_style="bun", height=1.12, fx=J.vestida(3), **kw)
     return L

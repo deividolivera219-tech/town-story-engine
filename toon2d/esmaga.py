@@ -204,12 +204,12 @@ def build():
     # 9. it was my dad, wiggling in the mirror, in MY pants!
     t, a, b = at(9), at(9, "rebolando"), at(9, "com")
     st.scene(t)
-    dance("pai_p", t, a, 540)
+    dance("pai_e", t, a, 540)
     sh(t, a, "r_lar", two(540, G - 50, 1.25))
     st.pow(t + 0.1, a, "PAI?!")
     st.scene(a)
     prop("espelho", a, 730, G - 10, 1.0, run=b)
-    dance("pai_p", a, b, 330, flip=1, z=30)
+    dance("pai_e", a, b, 330, flip=1, z=30)
     sh(a, b, QUARTO, two(540, G - 80, 1.0), two(560, G - 80, 1.1))
     st.scene(b)
     for n, x, s, k in (("calca2", 200, 0.85, 2), ("calca3", 880, 0.85, 3), ("calca", 540, 1.2, 1)):
@@ -223,17 +223,17 @@ def build():
     t = at(10)
     st.scene(t)
     prop("espelho", t, 800, G - 10, 0.9, run=B1[10])
-    put("pai_p", t, 400, expr="joy", z=30, **OPEN)
+    put("pai_e", t, 400, expr="joy", z=30, **OPEN)
     put("nico", t, 120, y=G + 40, s=0.9, expr="shock", over=K.gorro, z=60)
     sh(t, B1[10], QUARTO, two(480, G - 60, 1.05), two(440, G - 60, 1.2))
-    st.bub("AGORA EU|RESPIRO!", t, B1[10], 540, 330, who="pai_p")
+    st.bub("AGORA EU|RESPIRO!", t, B1[10], 540, 330, who="pai_e")
     sfx((t, "ui_pop", 0.6), (w(10, "respiro"), "whoosh", 0.5))
 
     # 11. and it crushes nothing: jeans, really baggy, button and zip, front pocket, and the hem falls over the boot
     t = at(11)
     je, la, bt, bo, ba, em = at(11, "é"), at(11, "bem"), at(11, "tem"), at(11, 12), at(11, 16), at(11, "cai")
     st.scene(t)
-    put("pai_p", t, 540, expr="joy", **UP)
+    put("pai_e", t, 540, expr="joy", **UP)
     fx(t, "rays", je - t, x=540, y=G - 300)
     sh(t, je, SALA, two(540, G + 10, 1.2), two(540, G + 50, 1.45))
     st.pow(t + 0.1, je, "NÃO ESMAGA NADA!")
@@ -287,7 +287,7 @@ def build():
         sfx((q, "ui_pop", 0.5))
     sh(a, b, "r_lar", CAM, (540, 940, 1.08))
     st.scene(b)
-    for n, x in (("vo_e", 240), ("pai_p", 540), ("mae_e", 840)):
+    for n, x in (("vo_e", 240), ("pai_e", 540), ("mae_e", 840)):
         put(n, b, x, expr="joy", **UP)
     fx(b, "burst", 0.6, x=540, y=G - 700, s=1.8)
     sh(b, B1[13], "r_lar", two(540, G - 60, 0.98), two(540, G - 60, 1.08))
