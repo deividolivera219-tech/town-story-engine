@@ -1,4 +1,4 @@
-"""'Brother, where are my tank tops?': who is taking the ribbed tank tops? The end runs back into the start. See datas.py for how to run it.
+"""'Dad, where are my tank tops?': who is taking the ribbed tank tops? The end runs back into the start. See datas.py for how to run it.
 
 Narration: ElevenLabs "Paulo - Social media".
 """
@@ -33,7 +33,7 @@ def build():
 
     def start(t, t1):
         prop("gel", t, 185, G - 40, 0.8, run=t1)
-        put("irmao_r", t, 890, y=G - 40, s=0.78, expr="worried", z=-60, flip=-1)
+        put("pai_r", t, 890, y=G - 40, s=0.74, expr="worried", z=-60, flip=-1)
         return put("nico", t, 530, y=G + 60, expr="shock", s=1.1, z=60, **UP)
 
     def samba(n, t0, t1, x, expr="joy", y=G, **kw):
@@ -45,8 +45,8 @@ def build():
             k, i = k + 0.34, i + 1
         return p
 
-    # 0. brother! where are my tank tops?!
-    t, a = 0.0, at(0, "cadê")
+    # 0. dad! where are my tank tops?!
+    t, a = 0.0, at(0, "minhas")
     st.scene(t)
     start(t, a)
     sh(t, a, COZ, two(520, G - 10, 1.0), two(520, G - 10, 1.07))
@@ -55,16 +55,16 @@ def build():
     put("nico", a, 540, y=G + 70, expr="shock", s=0.8, z=200, **UP)
     st.f.shake(a, 0.5, 14)
     sh(a, B1[0], "r_verm", CAM, (540, 960, 1.12))
-    st.rule(0.05, B1[0], "CADÊ AS MINHAS REGATAS?!")
-    sfx((0.03, "boom", 0.8), (0.05, "whoosh", 0.6), (a, "ui_error", 0.6), (w(0, "regatas"), "boom", 0.6))
+    st.rule(0.05, B1[0], "CADÊ AS MINHAS REGATA?!")
+    sfx((0.03, "boom", 0.8), (0.05, "whoosh", 0.6), (a, "ui_error", 0.6), (w(0, "regata"), "boom", 0.6))
 
-    # 1. "it wasn't me, bro!" Liar
+    # 1. "it wasn't me, son!" Liar
     t, a = at(1), at(1, "mentira")
     st.scene(t)
     prop("gel", t, 185, G - 40, 0.8, run=a)
-    put("irmao_r", t, 640, expr="worried", **OPEN)
+    put("pai_r", t, 640, expr="worried", **OPEN)
     sh(t, a, COZ, two(520, G - 60, 1.05), two(560, G - 90, 1.2))
-    st.bub("NÃO FUI EU,|MANO!", t, a, 600, 330, who="irmao_r")
+    st.bub("NÃO FUI EU,|FILHO!", t, a, 600, 330, who="pai_r")
     st.scene(a)
     put("nico", a, 540, expr="angry", **HIPS)
     sh(a, B1[1], "r_verm", cl(540, "nico", 1.35), cl(540, "nico", 1.7))
@@ -152,9 +152,9 @@ def build():
     put("nico", c, 540, expr="shock", over=C.molho, armL=150, elbL=-100, armR=150, elbR=-100)
     sh(c, m, "r_roxo", cl(540, "nico", 1.35), cl(540, "nico", 1.6))
     st.scene(m)
-    put("irmao_r", m, 540, expr="smug", hold=C.espeto, armR=80, elbR=60, armL=40, elbL=-110)
+    put("pai_r", m, 540, expr="smug", hold=C.espeto, armR=80, elbR=60, armL=40, elbL=-110)
     sh(m, B1[6], "r_verm", two(540, G - 80, 1.1), two(540, G - 80, 1.3))
-    st.pow(w(6, "dono"), B1[6], "O IRMÃO!")
+    st.pow(w(6, "dono"), B1[6], "O PAI!")
     sfx((q + 0.18, "puf", 0.8), (a, "ui_question", 0.6), (c, "rise", 0.6), (w(6, "dono"), "boom", 0.8))
 
     # 7. I heard a pagode, and climbed to the rooftop. I opened the door
@@ -197,14 +197,14 @@ def build():
     t, a = at(9), at(9, "de")
     st.scene(t)
     prop("grelha", t, 860, G - 10, 0.85, run=a)
-    samba("irmao_r", t, a, 560, hold=C.espeto, armR=80, elbR=60)
+    samba("pai_r", t, a, 560, hold=C.espeto, armR=80, elbR=60)
     put("nico", t, 190, y=G + 40, expr="shock", over=C.molho, z=60)
     sh(t, a, LAJE, two(520, G - 40, 1.05))
     st.scene(a)
     prop("grelha", a, 890, G - 10, 0.85, run=B1[9])
-    samba("irmao_r", a, B1[9], 480, expr="smug", hold=C.espeto, armR=80, elbR=60)
+    samba("pai_r", a, B1[9], 480, expr="smug", hold=C.espeto, armR=80, elbR=60)
     sh(a, B1[9], LAJE, two(540, G - 40, 1.1), two(520, G - 40, 1.25))
-    st.bub("DE REGATA, NINGUÉM|PAGA A CARNE!", a, B1[9], 500, 330, who="irmao_r")
+    st.bub("DE REGATA, NINGUÉM|PAGA A CARNE!", a, B1[9], 500, 330, who="pai_r")
     sfx((a, "boing", 0.6), (w(9, "carne"), "applause", 0.5))
 
     # 10. and it did look stylish: ribbed, close-fitting, on its own or under a shirt, and the kit comes with two
