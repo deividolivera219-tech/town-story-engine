@@ -1,29 +1,31 @@
-"""Art for esmaga (dad steals the wide-leg pants because his own are egg-crushingly tight): the skinny jeans, the eggs,
-the penguin prints, the mirror, the floor cloth, the cat in pink. The wide-leg pants and the rooms come from calca_art."""
+"""Art for esmaga (dad steals the baggy jeans because his own are egg-crushingly tight): the skinny jeans, the eggs,
+the penguin prints, the mirror, the floor cloth, the cat in jeans. The baggy jeans come from jeans_art, the rooms from calca_art."""
 import math
 
 import skia
 
 from . import calca_art as K
 from . import character as ch
+from . import jeans_art as J
 from .datas_art import _prop
 from .gfx import INK, shape, rrect_path, poly_path, circle, fill, stroke, ellipse_path
 
-JEANS = 0x2F4FA8
-LIN = 0x8FA8EE
+JUSTA = 0xD6246E                                                         # shocking pink: never mistaken for the product
+LIN = 0xFF9CC2
+CORES = (1, 2, 3)                                                        # jeans_art's grey, light blue, dark blue
 
 
 # =========================================================================== the skinny jeans
 def _justa(c, w=9.0):
     """Skinny jeans, waist at y -320, hem at y 320."""
     for sx in (-1, 1):
-        shape(c, poly_path([(0, -262), (sx * 128, -262), (sx * 120, -60), (sx * 96, 320), (sx * 40, 320), (0, -40)], smooth=False), JEANS, w=w, k=0.1)
+        shape(c, poly_path([(0, -262), (sx * 128, -262), (sx * 120, -60), (sx * 96, 320), (sx * 40, 320), (0, -40)], smooth=False), JUSTA, w=w, k=0.1)
         for y in (-190, -110, 60, 150, 240):                             # fabric pulled tight
             q = skia.Path()
             q.moveTo(sx * 48, y)
             q.quadTo(sx * 74, y + 20, sx * (104 - 0.03 * y), y - 8)
             c.drawPath(q, stroke(LIN, 5))
-    shape(c, rrect_path(-132, -322, 264, 64, 14), JEANS, w=w, k=0.06)
+    shape(c, rrect_path(-132, -322, 264, 64, 14), JUSTA, w=w, k=0.06)
     c.drawLine(0, -250, 0, -90, stroke(LIN, 5))
     circle(c, 0, -290, 17, 0xFFD43B, w=5)
 
@@ -69,6 +71,16 @@ def ovos(c, q=0.0, ph=0.0):
             shape(c, o, 0xFFF1DC, w=9)
             circle(c, -32, -50, 17, 0xFFFFFF, w=0)
         c.restore()
+
+
+@_prop
+def armario(c, fora=0.0, conta=0.0):
+    K.armario(c, 0, 0, 1.0, fora=fora, conta=conta, peca=lambda c, k, falta: J._pendura(c, CORES[k], falta), n=3)
+
+
+@_prop
+def celular(c, cor=0.0, n=1.0):
+    K.celular(c, 0, 0, 1.0, cor=cor, n=n, peca=lambda c, k: J.jeans(c, J.CORES.index(k)), cores=[J.CORES[k] for k in CORES])
 
 
 # =========================================================================== clues
@@ -137,17 +149,18 @@ def rodo(c, ph=0.0):
     c.restore()
 
 
-# =========================================================================== the cat in pink
-def gato_rosa(c):
-    """gato(roupa=): a pair of pink wide-leg pants for each end of the cat."""
-    cor = K.CORES[5]
+# =========================================================================== the cat in jeans
+def gato_jeans(c):
+    """gato(roupa=): a pair of dark blue baggy jeans for each end of the cat."""
+    cor, li = J.CORES[3], J.LINHA[3]
     for a, b in ((-172, -2), (26, 168)):
         m = (a + b) / 2
-        shape(c, poly_path([(a + 10, -190), (b - 10, -190), (b + 12, -22), (m + 6, -22), (m, -90), (m - 6, -22), (a - 12, -22)], smooth=False), cor, w=7, k=0.08)
-        shape(c, rrect_path(a, -214, b - a, 36, 14), cor, w=7, k=0.06)
-        for sx in (-1, 1):
-            c.drawLine(m, -190, m + sx * 14, -138, stroke(INK, 12))
-            c.drawLine(m, -190, m + sx * 14, -138, stroke(0xFFFFFF, 6))
+        shape(c, poly_path([(a + 10, -190), (b - 10, -190), (b + 12, -22), (m + 6, -22), (m, -90), (m - 6, -22), (a - 12, -22)], smooth=False), cor, w=7, k=0.12)
+        for sx, x in ((-1, a), (1, b)):
+            J._traco(c, [(m + sx * 14, -36), ((m + x) / 2, -34), (x + sx * 6, -36)], li, 4)
+            J._traco(c, [(x - sx * 8, -146), (x - sx * 42, -140), (x - sx * 46, -176)], li, 4)
+        shape(c, rrect_path(a, -214, b - a, 34, 8), cor, w=7, k=0.06)
+        circle(c, m, -197, 9, J.METAL, w=4)
 
 
 # =========================================================================== dad, before and after
@@ -157,16 +170,19 @@ def _apertada(c, look, p, dims, top, hip):
     for sx, key in ((-1, "legL"), (1, "legR")):
         a = math.radians(p[key])
         hx, hy = sx * 30 + sx * math.sin(a) * ch.LEG_L, hip + math.cos(a) * ch.LEG_L - 16
-        shape(c, poly_path([(sx * (tw - 6), hip - 16), (0, hip - 16), (0, hip + 14), (hx - sx * 17, hy), (hx + sx * 19, hy)], smooth=False), JEANS, w=7, k=0.1)
+        shape(c, poly_path([(sx * (tw - 6), hip - 16), (0, hip - 16), (0, hip + 14), (hx - sx * 17, hy), (hx + sx * 19, hy)], smooth=False), JUSTA, w=7, k=0.1)
         for f in (0.4, 0.62, 0.82):
             x, y = sx * 30 + (hx - sx * 30) * f, hip + (hy - hip) * f
             c.drawLine(x - 14, y + 4, x + 14, y - 5, stroke(LIN, 4))
-    shape(c, rrect_path(-tw + 2, hip - 30, 2 * tw - 4, 30, 10), JEANS, w=7, k=0.06)
+    shape(c, rrect_path(-tw + 2, hip - 30, 2 * tw - 4, 30, 10), JUSTA, w=7, k=0.06)
     circle(c, 0, hip - 15, 8, 0xFFD43B, w=4)
 
 
 def looks(L):
     pai = dict(skin="brown", shirt=0x37B24D, shoes=0xFFFFFF, hair=0x1E1512, hair_style="short", eyes=0x3A2414, height=1.2, width=1.08, extras=("mustache",))
-    L["pai_j"] = ch.Look(pants=JEANS, fx=dict(body=_apertada), **pai)
-    L["pai_p"] = ch.Look(pants=K.CORES[1], fx=K.vestida(1), **pai)
+    L["pai_j"] = ch.Look(pants=JUSTA, fx=dict(body=_apertada), **pai)
+    kw = dict(skin="brown", shoes=J.BOTA, eyes=0x3A2414)
+    L["pai_p"] = ch.Look(pants=J.CORES[1], fx=J.vestida(1), **dict(pai, shoes=J.BOTA))
+    L["vo_e"] = ch.Look(shirt=0x20C997, pants=J.CORES[2], hair=0xE9ECEF, hair_style="bun", height=1.04, extras=("glasses",), fx=J.vestida(2), **kw)
+    L["mae_e"] = ch.Look(shirt=0xFFC21A, pants=J.CORES[3], hair=0x3B2116, hair_style="bun", height=1.12, fx=J.vestida(3), **kw)
     return L

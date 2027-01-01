@@ -5,38 +5,37 @@ Narration: ElevenLabs "Paulo - Social media".
 from . import calca_art as K
 from . import esmaga_art as C
 from . import gato_art as GA
+from . import jeans_art as J
 from .datas import BASE, G, HOLD, LYING, OPEN, UP, Stage, run
 
 HIPS = dict(armL=40, elbL=-110, armR=40, elbR=-110)
 PULA = dict(armL=125, elbL=40, armR=125, elbR=40)
 PINGUIM = dict(armL=38, elbL=12, armR=38, elbR=12)
-SALA, QUARTO, CORR = "calca_sala", "calca_quarto", "calca_corredor"
+SALA, QUARTO, CORR = "jeans_sala", "calca_quarto", "calca_corredor"
 CAM = (540, 960, 1.0)
 
 
 def build():
+    cal = dict(cor=1.0, botas=0.0, some=0.0, ph=0.0, mao=0.0, ab=0.0)
     gato = dict(flip=1, eyes=0.0, happy=0.0, ph=0.0, roupa=None)
     st = Stage("esmaga", dict(
         BASE,
-        calca=(K.calca, dict(cor=1.0, st=0.0, tenis=0.0, some=0.0, ph=0.0, mao=0.0, z=50)),
-        calca2=(K.calca, dict(cor=0.0, ph=0.0, z=40)),
-        calca3=(K.calca, dict(cor=2.0, ph=0.0, z=40)),
-        arm=(K.armario, dict(fora=0.0, conta=0.0, z=-100)),
+        calca=(J.calca, dict(cal, z=50)), calca2=(J.calca, dict(cal, z=40)), calca3=(J.calca, dict(cal, z=40)),
+        arm=(C.armario, dict(fora=0.0, conta=0.0, z=-100)),
         folha=(K.folhinha, dict(dia=0.0, z=90)),
         farinha=(K.farinha, dict(k=1.0, peg=0.0, z=-150)), patas=(C.patas, dict(n=5.0, z=-140)),
         pegada=(C.pegada, dict(ph=0.0, z=20)),
         justa=(C.justa, dict(aperta=1.0, ph=0.0, z=40)), ovos=(C.ovos, dict(q=0.0, ph=0.0, z=60)),
         espelho=(C.espelho, dict(ph=0.0, z=-120)), rodo=(C.rodo, dict(ph=0.0, z=40)),
         cortina=(K.cortina, dict(pes=0.0, ab=0.0, ph=0.0, treme=0.0, z=-200)),
-        cel=(K.celular, dict(cor=0.0, n=1.0, z=60)),
-        com=(K.comentario, dict(k=0.0, z=900)),
-        gato=(GA.gato, dict(gato, z=0)), gato2=(GA.gato, dict(gato, flip=-1, roupa=C.gato_rosa, z=-250)),
+        cel=(C.celular, dict(cor=0.0, n=1.0, z=60)),
+        gato=(GA.gato, dict(gato, z=0)), gato2=(GA.gato, dict(gato, flip=-1, roupa=C.gato_jeans, z=-250)),
     ))
     st.end = st.f.duration = st.black                                       # no end card: the last word calls the first one
     at, w, B1, put, prop, sh, cl, two, sfx, fx = st.at, st.w, st.b1, st.put, st.prop, st.sh, st.cl, st.two, st.sfx, st.fx
 
     def cortina(t, x, t1, s=1.0, **kw):
-        """The curtain, with the cat's tail, paws and pink hems giving it away."""
+        """The curtain, with the cat's tail, paws and jeans giving it away."""
         prop("gato2", t, x + 60 * s, G + 6, 0.62 * s, run=t1)
         return prop("cortina", t, x, G + 6, s, run=t1, **kw)
 
@@ -60,7 +59,7 @@ def build():
     start(t, a)
     sh(t, a, SALA, two(520, G - 10, 1.0), two(520, G - 10, 1.08))
     st.scene(a)
-    prop("calca", a, 540, 700, 1.05, run=b, cor=5.0)
+    prop("calca", a, 540, 700, 1.05, run=b, cor=3.0)
     put("nico", a, 540, y=G + 70, expr="angry", s=0.8, z=200, **UP)
     st.f.shake(a, 0.5, 14)
     sh(a, b, "r_verm", CAM, (540, 960, 1.12))
@@ -105,35 +104,34 @@ def build():
     st.bub("oi, filhinho!", b, B1[2], 560, 330, who="pai_j")
     sfx((t, "cloth", 0.7), (w(2, "apertada"), "boing", 0.7), *((a + 0.3 * k, "step_wood", 0.5) for k in range(int((b - a) / 0.3))), (b, "fiiiu_down", 0.4))
 
-    # 3. I had six wide-leg pants: black, grey, beige, white, brown and pink
-    t, a = at(3), at(3, "preta")
+    # 3. I had three really baggy jeans: grey, light blue and dark blue
+    t, a = at(3), at(3, "cinza")
     st.scene(t)
     prop("arm", t, 540, G, 0.92)
-    sh(t, a, QUARTO, (540, G - 520, 1.0), (540, G - 700, 1.3))
-    st.tag(w(3, "wide"), a, "6 CALÇAS WIDE LEG")
-    cs = [at(3, n) for n in ("preta", "cinza", "bege", "branca", "marrom", "rosa")] + [B1[3]]
-    for k, bg in enumerate(("r_amar", "r_roxo", "r_menta", "r_azul", "r_lar", "r_verde")):
-        st.scene(cs[k])
-        prop("calca", cs[k], 540, 860, 1.5, run=cs[k + 1], cor=float(k), tenis=1.0).at(cs[k], 0, s=1.2)
-        st.f.props["calca"].at(cs[k] + 0.01, 0.2, "back", s=1.5)
-        sh(cs[k], cs[k + 1], bg, CAM)
-        st.tag(cs[k], cs[k + 1], K.NOMES[k])
-        sfx((cs[k], "pop", 0.8))
-    sfx((t, "door_open", 0.6), (w(3, "rosa"), "sparkle", 0.6))
+    sh(t, a, QUARTO, (540, G - 520, 1.0), (540, G - 720, 1.25))
+    st.tag(w(3, "jeans"), a, "3 JEANS LARGÕES")
+    cs = [a, at(3, "azul"), at(3, "e"), B1[3]]
+    for i, (k, bg) in enumerate(((1, "r_amar"), (2, "r_lar"), (3, "r_menta"))):
+        st.scene(cs[i])
+        prop("calca", cs[i], 540, 860, 1.15, run=cs[i + 1], cor=float(k), botas=1.0)
+        st.f.props["calca"].at(cs[i] + 0.01, 0.2, "back", s=1.42)
+        sh(cs[i], cs[i + 1], bg, CAM, (540, 960, 1.05))
+        st.tag(cs[i], cs[i + 1], J.NOMES[k])
+        sfx((cs[i], "pop", 0.8))
+    sfx((t, "door_open", 0.6), (cs[2], "sparkle", 0.6))
 
-    # 4. Monday the black one vanished, Tuesday the grey one, Wednesday the beige one
+    # 4. Monday the grey one vanished, Tuesday the light blue one, Wednesday the dark blue one
     d = [at(4), at(4, "terça"), at(4, "quarta"), B1[4]]
-    for k in range(3):
-        a, b = d[k], w(4, 1 + 4 * k) - 0.08
+    for k, (i, j) in enumerate(((1, 3), (5, 8), (10, 13))):
+        a, b, m = d[k], w(4, i) - 0.08, w(4, j)
         st.scene(a)
         prop("folha", a, 540, 860, 1.15, dia=float(k))
         sh(a, b, QUARTO, CAM)
         st.scene(b)
-        m = w(4, 3 + 4 * k)
         prop("arm", b, 540, G, 0.92, fora=float(2 ** k - 1)).at(m, 0, fora=float(2 ** (k + 1) - 1))
-        fx(m, "puf", 0.45, x=540 + (-372 + 149 * k) * 0.92, y=G - 730, s=0.45)
-        sh(b, d[k + 1], QUARTO, (520, G - 640, 1.05), (480, G - 690, 1.25))
-        st.tag(m, d[k + 1], "CADÊ A " + K.NOMES[k] + "?")
+        fx(m, "puf", 0.45, x=540 + (k - 1) * 298 * 0.92, y=G - 730, s=0.5)
+        sh(b, d[k + 1], QUARTO, (500, G - 640, 1.08), (480 + 60 * k, G - 700, 1.22))
+        st.tag(m, d[k + 1], "CADÊ A " + J.NOMES[k + 1] + "?")
         sfx((a, "cloth", 0.7), (m, "puf", 0.8), (m + 0.1, "ui_error", 0.4))
 
     # 5. I suspected the cat; I smelled the cat; innocent
@@ -214,8 +212,8 @@ def build():
     dance("pai_p", a, b, 330, flip=1, z=30)
     sh(a, b, QUARTO, two(540, G - 80, 1.0), two(560, G - 80, 1.1))
     st.scene(b)
-    for n, x, s in (("calca2", 200, 0.85), ("calca3", 880, 0.85), ("calca", 540, 1.2)):
-        prop(n, b, x, 860, s, run=B1[9])
+    for n, x, s, k in (("calca2", 200, 0.85, 2), ("calca3", 880, 0.85, 3), ("calca", 540, 1.2, 1)):
+        prop(n, b, x, 860, s, run=B1[9], cor=float(k))
     fx(b, "sparkle", B1[9] - b, x=540, y=760, s=2.4)
     sh(b, B1[9], "r_roxo", CAM, (540, 940, 1.12))
     st.tag(b, B1[9], "AS MINHAS CALÇAS!")
@@ -231,42 +229,38 @@ def build():
     st.bub("AGORA EU|RESPIRO!", t, B1[10], 540, 330, who="pai_p")
     sfx((t, "ui_pop", 0.6), (w(10, "respiro"), "whoosh", 0.5))
 
-    # 11. and it really doesn't: soft sweatpants, elastic and drawstring, front pocket, wide leg down to the trainers
+    # 11. and it crushes nothing: jeans, really baggy, button and zip, front pocket, and the hem falls over the boot
     t = at(11)
-    mo, mm, ci, co, bo, pe, te = (at(11, k) for k in (4, "molinho", 7, "cordão", "tem", 17, "até"))
-    bo = w(11, "bolso") - 0.25
+    je, la, bt, bo, ba, em = at(11, "é"), at(11, "bem"), at(11, "tem"), at(11, 12), at(11, 16), at(11, "cai")
     st.scene(t)
     put("pai_p", t, 540, expr="joy", **UP)
-    fx(t, "rays", mo - t, x=540, y=G - 300)
-    sh(t, mo, SALA, two(540, G + 10, 1.2), two(540, G + 60, 1.45))
-    st.pow(t + 0.1, mo, "NÃO ESMAGA NADA!")
-    st.scene(mo)
-    p = prop("calca", mo, 540, 880, 1.5, run=ci, cor=1.0, tenis=1.0)
-    fx(mo, "sparkle", ci - mo, x=540, y=800, s=2.4)
-    sh(mo, mm, "r_lar", CAM)
-    sh(mm, ci, "r_lar", (540, 900, 1.0), (540, 840, 1.08))
-    st.tag(w(11, "moletom"), mm, "MOLETOM")
-    st.tag(mm, ci, "MOLINHO!")
-    st.scene(ci)
-    p = prop("calca", ci, 540, 1040, 1.65, run=co, cor=2.0)
-    p.at(ci + 0.2, 0.3, "back", st=1.0).at(w(11, "elástico"), 0.2, st=0.0).at(w(11, "elástico") + 0.25, 0.25, "back", st=0.9)
-    sh(ci, co, "r_azul", (540, 860, 1.0), (540, 760, 1.12))
-    st.tag(w(11, "elástico"), co, "ELÁSTICO")
-    st.scene(co)
-    prop("calca", co, 540, 1100, 2.4, run=bo, cor=1.0)
-    sh(co, bo, "r_roxo", (540, 860, 1.0), (540, 700, 1.3))
-    st.tag(w(11, "cordão"), bo, "+ CORDÃO")
+    fx(t, "rays", je - t, x=540, y=G - 300)
+    sh(t, je, SALA, two(540, G + 10, 1.2), two(540, G + 50, 1.45))
+    st.pow(t + 0.1, je, "NÃO ESMAGA NADA!")
+    st.scene(je)
+    prop("calca", je, 540, 880, 1.45, run=bt, cor=3.0, botas=1.0)
+    fx(je, "sparkle", bt - je, x=540, y=800, s=2.4)
+    sh(je, la, "r_amar", CAM)
+    sh(la, bt, "r_amar", (540, 960, 1.0), (540, 930, 1.12))
+    st.tag(w(11, "jeans"), la, "JEANS")
+    st.tag(la, bt, "BEM LARGONA")
+    st.scene(bt)
+    p = prop("calca", bt, 540, 1280, 2.3, run=bo, cor=1.0)
+    p.at(w(11, "zíper"), 0.3, ab=1.0)
+    sh(bt, bo, "r_azul", (540, 860, 1.0), (540, 820, 1.3))
+    st.tag(w(11, "botão"), w(11, 10), "BOTÃO")
+    st.tag(w(11, 10), bo, "+ ZÍPER")
     st.scene(bo)
-    prop("calca", bo, 540, 1100, 2.4, run=pe, cor=5.0, mao=1.0)
-    sh(bo, pe, "r_verde", (600, 840, 1.0), (690, 700, 1.3))
-    st.tag(w(11, "bolso"), pe, "BOLSO NA FRENTE")
-    st.scene(pe)
-    prop("calca", pe, 540, 830, 1.5, run=B1[11], cor=2.0, tenis=1.0)
-    sh(pe, te, "r_amar", CAM, (540, 900, 1.1))
-    sh(te, B1[11], "r_amar", (540, 1050, 1.7), (540, 1080, 1.95))
-    st.tag(w(11, "larguinha"), te, "PERNA LARGUINHA")
-    st.tag(te, B1[11], "ATÉ O TÊNIS")
-    sfx((t, "ding", 0.6), (mo, "pop", 0.7), (mm, "cloth", 0.7), (ci + 0.2, "boing", 0.7), (co, "pop", 0.7), (bo, "pop", 0.7), (pe, "pop", 0.7), (te, "step_wood", 0.6))
+    prop("calca", bo, 540, 1220, 2.2, run=ba, cor=3.0, mao=1.0)
+    sh(bo, ba, "r_verde", (500, 860, 1.0), (400, 800, 1.3))
+    st.tag(w(11, "bolso"), ba, "BOLSO NA FRENTE")
+    st.scene(ba)
+    prop("calca", ba, 540, 830, 1.4, run=B1[11], cor=2.0, botas=1.0)
+    sh(ba, em, "r_rosa", CAM, (540, 940, 1.08))
+    sh(em, B1[11], "r_rosa", (540, 1040, 1.6), (540, 1080, 1.85))
+    st.tag(w(11, "barra"), em, "A BARRA")
+    st.tag(em, B1[11], "EM CIMA DA BOTA")
+    sfx((t, "ding", 0.6), (je, "pop", 0.7), (la, "cloth", 0.7), (bt, "pop", 0.7), (w(11, "zíper"), "ui_scratch", 0.8), (bo, "pop", 0.7), (ba, "pop", 0.7), (em, "step_concrete", 0.7))
 
     # 12. and the egg-crusher? It became a floor cloth!
     t, a = at(12), at(12, "virou")
@@ -287,20 +281,21 @@ def build():
     sh(t, a, QUARTO, cl(540, "nico", 1.25))
     st.scene(a)
     p = prop("cel", a, 540, 790, 1.05)
-    for k, q in enumerate((a + (b - a) * j / 5 for j in range(5))):
-        p.at(q, 0, cor=float((0, 1, 2, 3, 4)[k]), n=float(1 + k // 2))
+    for k in range(3):
+        q = a + (b - a) * k / 3
+        p.at(q, 0, cor=float(k), n=float(1 + k))
         sfx((q, "ui_pop", 0.5))
     sh(a, b, "r_lar", CAM, (540, 940, 1.08))
     st.scene(b)
-    for n, x in (("vo_n", 260), ("pai_p", 540), ("mae_n", 820)):
+    for n, x in (("vo_e", 240), ("pai_p", 540), ("mae_e", 840)):
         put(n, b, x, expr="joy", **UP)
     fx(b, "burst", 0.6, x=540, y=G - 700, s=1.8)
     sh(b, B1[13], "r_lar", two(540, G - 60, 0.98), two(540, G - 60, 1.08))
     st.pow(w(13, "uma"), B1[13], "UMA PRA CADA!")
     sfx((t, "powerdown", 0.5), (b, "coin", 0.9), (b + 0.1, "applause", 0.5))
 
-    # 14. mystery solved, right? No! I counted again: black, grey, beige, white, brown. Where's the pink one?
-    t, a, b, c, e = at(14), at(14, "não"), at(14, "contei"), at(14, "preta"), at(14, "cadê")
+    # 14. mystery solved, right? No! I counted again: grey, light blue. Where's the dark blue one?
+    t, a, b, c, e = at(14), at(14, "não"), at(14, "contei"), at(14, "cinza"), at(14, "cadê")
     st.scene(t)
     put("nico", t, 540, expr="proud", over=K.gorro, **HIPS)
     sh(t, a, QUARTO, cl(540, "nico", 1.15), cl(540, "nico", 1.3))
@@ -313,21 +308,19 @@ def build():
     put("nico", b, 540, expr="worried", over=K.gorro, hold=K.lupa, **HOLD)
     sh(b, c, QUARTO, cl(540, "nico", 1.2))
     st.scene(c)
-    p = prop("arm", c, 540, G, 0.92, fora=32.0)
-    for k, n in enumerate(("preta", "cinza", "bege", "branca", "marrom")):
+    p = prop("arm", c, 540, G, 0.92, fora=4.0)
+    for k, n in enumerate(("cinza", "azul")):
         p.at(w(14, n), 0, conta=float(k + 1))
         sfx((w(14, n), "ui_pop", 0.7))
-    m = at(14, "branca")
-    sh(c, m, QUARTO, (540, G - 620, 1.0), (520, G - 660, 1.1))
-    sh(m, e, QUARTO, (620, G - 680, 1.25), (640, G - 690, 1.4))
+    sh(c, e, QUARTO, (540, G - 640, 1.05), (560, G - 710, 1.28))
     st.scene(e)
-    prop("calca", e, 540, 860, 1.6, run=B1[14], cor=5.0, some=1.0)
-    st.f.shake(w(14, "rosa"), 0.4, 14)
-    sh(e, B1[14], "r_rosa", CAM, (540, 940, 1.15))
-    st.tag(e, B1[14], "CADÊ A ROSA?")
-    sfx((w(14, "resolvido"), "ding", 0.6), (a, "boom", 0.8), (e, "rise", 0.6), (w(14, "rosa"), "boom", 0.7))
+    prop("calca", e, 540, 860, 1.45, run=B1[14], cor=3.0, some=1.0)
+    st.f.shake(w(14, "escura"), 0.4, 14)
+    sh(e, B1[14], "r_azul", CAM, (540, 940, 1.12))
+    st.tag(e, B1[14], "CADÊ A AZUL ESCURA?")
+    sfx((w(14, "resolvido"), "ding", 0.6), (a, "boom", 0.8), (e, "rise", 0.6), (w(14, "escura"), "boom", 0.7))
 
-    # 15. then the curtain sneezed. I pulled it. It was the cat! In the pink pants!
+    # 15. then the curtain sneezed. I pulled it. It was the cat! In the dark blue jeans!
     t, a, b, c = at(15), at(15, "puxei"), at(15, "era"), at(15, "de")
     m = w(15, "espirrou")
     st.scene(t)
@@ -342,28 +335,26 @@ def build():
     put("nico", a, 830, expr="shock", flip=-1, over=K.gorro, armR=95, elbR=10)
     sh(a, b, SALA, two(540, G - 60, 1.05))
     st.scene(b)
-    prop("gato", b, 520, G - 150, 1.5, run=c, eyes=1.0, roupa=C.gato_rosa)
+    prop("gato", b, 520, G - 150, 1.5, run=c, eyes=1.0, roupa=C.gato_jeans)
     sh(b, c, "r_amar", (560, G - 520, 1.15), (580, G - 520, 1.3))
     st.pow(b + 0.05, c, "O GATO?!")
     st.scene(c)
-    prop("gato", c, 530, G - 150, 1.5, run=B1[15], happy=1.0, roupa=C.gato_rosa)
+    prop("gato", c, 530, G - 150, 1.5, run=B1[15], happy=1.0, roupa=C.gato_jeans)
     fx(c, "sparkle", B1[15] - c, x=540, y=G - 400, s=2.0)
     sh(c, B1[15], "r_verde", (540, G - 440, 1.0), (540, G - 420, 1.12))
-    st.tag(c, B1[15], "DE CALÇA ROSA!")
-    sfx((m, "puf", 0.9), (a, "whoosh", 0.8), (b, "boom", 0.8), (c, "laugh_crowd", 0.7), (w(15, "rosa"), "sparkle", 0.7))
+    st.tag(c, B1[15], "DE CALÇA AZUL ESCURA!")
+    sfx((m, "puf", 0.9), (a, "whoosh", 0.8), (b, "boom", 0.8), (c, "laugh_crowd", 0.7), (w(15, "escura"), "sparkle", 0.7))
 
-    # 16. comment just the colour you'd hide from your family
-    t = at(16)
+    # 16. comment: grey, light blue or dark blue?
+    t, m = at(16), at(16, "ou")
     st.scene(t)
-    put("nico_c", t, 540, expr="joy", **UP)
-    p = prop("com", t, 540, 640, 1.05)
-    k, i = t, 0
-    while k < B1[16] - 0.1:
-        p.at(k, 0, k=float(i % 6))
-        k, i = k + 0.28, i + 1
-    sh(t, B1[16], QUARTO, two(540, G - 60, 1.0), two(540, G - 60, 1.06))
-    st.tag(t, B1[16], "COMENTA A COR!")
-    sfx((t, "ui_pop", 0.7), (w(16, "cor"), "ding", 0.6))
+    for n, x, y, k, q in (("calca", 285, 660, 1, w(16, "cinza")), ("calca2", 795, 660, 2, w(16, 4)), ("calca3", 540, 1150, 3, w(16, 7))):
+        prop(n, t, x, y, 0.74, run=B1[16], cor=float(k)).at(q, 0.15, "back", s=0.84).at(q + 0.3, 0.2, s=0.74)
+        sfx((q, "ding", 0.7))
+    sh(t, m, "r_roxo", CAM, (540, 960, 1.03))
+    sh(m, B1[16], "r_roxo", (540, 960, 1.03), CAM)
+    st.tag(t, B1[16], "QUAL É A SUA?")
+    sfx((t, "ui_pop", 0.7))
 
     # 17. and look at the curtain back at the start: the cat was there all along! And there was I, shouting...
     t, a, b = at(17), at(17, "ele"), at(17, 13)
