@@ -1,6 +1,6 @@
 """'Stop stealing my pants, dad!': dad's own are egg-crushingly tight. The end runs back into the start. See datas.py for how to run it.
 
-Narration: ElevenLabs "Paulo - Social media"; lines 3-6, 8, 11, 13, 14, 16 and 17 come from calca's recording.
+Narration: ElevenLabs "Paulo - Social media".
 """
 from . import calca_art as K
 from . import esmaga_art as C
@@ -187,7 +187,7 @@ def build():
     st.pow(w(7, "pinguim"), B1[7], "DE PINGUIM!")
     sfx((t, "bird", 0.5), (a, "ding", 0.5), (b, "boom", 0.8))
 
-    # 8. I followed the flour to the living-room door. I opened it
+    # 8. I followed the flour to the bedroom door. I opened it
     t, a, b = at(8), at(8, "até"), at(8, "abri")
     st.scene(t)
     prop("farinha", t, 540, G - 40, 1.05)
@@ -195,10 +195,9 @@ def build():
     put("nico", t, 330, y=G + 120, expr="worried", over=K.gorro, hold=K.lupa, armR=60, elbR=50, z=80).walk(t, a, 560)
     sh(t, a, CORR, two(540, G - 20, 1.05))
     st.scene(a)
-    cortina(a, 60, b)
     prop("porta", a, 740, G)
     put("nico", a, 330, expr="worried", over=K.gorro, armR=80, elbR=10)
-    sh(a, b, SALA, two(560, G - 50, 1.15), two(620, G - 60, 1.35))
+    sh(a, b, QUARTO, two(560, G - 50, 1.15), two(620, G - 60, 1.35))
     st.scene(b)
     prop("porta", b, 540, G, 1.25).at(b + 0.05, 0.35, open=1.0)
     sh(b, B1[8], QUARTO, (540, G - 420, 1.0), (540, G - 420, 1.4))
@@ -240,7 +239,7 @@ def build():
     put("pai_p", t, 540, expr="joy", **UP)
     fx(t, "rays", mo - t, x=540, y=G - 300)
     sh(t, mo, SALA, two(540, G + 10, 1.2), two(540, G + 60, 1.45))
-    st.pow(t + 0.1, mo, "E NÃO APERTA!")
+    st.pow(t + 0.1, mo, "NÃO ESMAGA NADA!")
     st.scene(mo)
     p = prop("calca", mo, 540, 880, 1.5, run=ci, cor=1.0, tenis=1.0)
     fx(mo, "sparkle", ci - mo, x=540, y=800, s=2.4)
