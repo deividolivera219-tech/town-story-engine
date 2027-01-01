@@ -317,7 +317,9 @@ def build():
     for k, n in enumerate(("preta", "cinza", "bege", "branca", "marrom")):
         p.at(w(14, n), 0, conta=float(k + 1))
         sfx((w(14, n), "ui_pop", 0.7))
-    sh(c, e, QUARTO, (540, G - 620, 1.05), (560, G - 690, 1.3))
+    m = at(14, "branca")
+    sh(c, m, QUARTO, (540, G - 620, 1.0), (520, G - 660, 1.1))
+    sh(m, e, QUARTO, (620, G - 680, 1.25), (640, G - 690, 1.4))
     st.scene(e)
     prop("calca", e, 540, 860, 1.6, run=B1[14], cor=5.0, some=1.0)
     st.f.shake(w(14, "rosa"), 0.4, 14)
