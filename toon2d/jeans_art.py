@@ -301,9 +301,9 @@ S.SCENES.update(jeans_sala=_sala_jeans, jeans_praca=_praca)
 
 
 # =========================================================================== the family
-def vestida(k):
+def vestida(k, cores=CORES, linha=LINHA):
     """Costume hook: wears a pair of the baggy jeans over the boots."""
-    cor, li = CORES[k], LINHA[k]
+    cor, li = cores[k], linha[k]
 
     def body(c, look, p, dims, top, hip):
         tw = dims[1] / 2
