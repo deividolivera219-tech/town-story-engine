@@ -301,8 +301,8 @@ S.SCENES.update(jeans_sala=_sala_jeans, jeans_praca=_praca)
 
 
 # =========================================================================== the family
-def vestida(k, cores=CORES, linha=LINHA):
-    """Costume hook: wears a pair of the baggy jeans over the boots."""
+def vestida(k, cores=CORES, linha=LINHA, sobe=0):
+    """Costume hook: wears a pair of the baggy jeans over the boots; sobe = how much higher the hem sits."""
     cor, li = cores[k], linha[k]
 
     def body(c, look, p, dims, top, hip):
@@ -310,7 +310,7 @@ def vestida(k, cores=CORES, linha=LINHA):
         for sx, key in ((-1, "legL"), (1, "legR")):
             a = math.radians(p[key])
             hx = sx * 36 + sx * math.sin(a) * ch.LEG_L
-            hy = hip + math.cos(a) * ch.LEG_L - 16
+            hy = hip + math.cos(a) * ch.LEG_L - 16 - sobe
             my = hip + (hy - hip) * 0.6
             q = skia.Path()
             q.moveTo(0, hip - 16)
